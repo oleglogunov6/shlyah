@@ -1,5 +1,5 @@
 // Офлайн: файли програми зберігаються в телефоні. Після зміни будь-якого файлу збільш номер версії.
-const V='shlyah-4',F=['./','index.html','store.js','logic.js','look.js','lessons.js','lessons-js.js','english.js','lessons-tech.js','lessons-more.js','art.js','tech.js','road.js','runner.js','bot.js','labs.js','study.js','know.js','app.js','more.css','manifest.webmanifest','icon-180.png','icon-512.png'];
+const V='shlyah-5',F=['./','index.html','store.js','logic.js','look.js','lessons.js','lessons-js.js','english.js','lessons-tech.js','lessons-more.js','art.js','tech.js','road.js','runner.js','bot.js','labs.js','study.js','know.js','mentor.js','app.js','more.css','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('shlyah-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin&&!/fonts\.g|(wikipedia|wikimedia)\.org$/.test(u.host))return;

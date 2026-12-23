@@ -34,7 +34,7 @@ function fin(){const d=L.passed(C.S).get(l.id),miss=(l.x||[]).map((_,i)=>st.ok?.
   ${nx?`<div class="note nx"><p class="mut sm">Далі</p><h3>${esc(nx.t)}</h3><p class="mut">${esc(nx.s)}</p><button class="btn" data-s="go" data-h="${nx.h}">Відкрити</button></div>`:d===TODAY()?`<p class="mut">На сьогодні з телефона це все.</p>`:''}
   <div class="row"><button class="soft" data-s="back">До списку</button><button class="soft" data-s="undo">Повернути в чергу</button></div>`;
  return`<div class="res" id="fr" role="status"></div><button class="btn wide" data-s="done" ${miss.length?`data-m="${miss.join(', ')}"`:''}>${END[l.tr]||'Урок зроблено'}</button>`}
-function lesson(id){l=LS.by[id];kind='les';tries={};dirty=0;if(!l){location.replace('#today');return}
+function lesson(id){l=LS.by[id];kind='les';cur=-1;tries={};dirty=0;if(!l){location.replace('#today');return}
  st=structuredClone(C.S.notes[id]||{});const T=LS.TR[l.tr],X=l.x||[],lap=l.tr==='lap';
  $('les').innerHTML=`${head(C.num(l))}
  ${l.pic?`<figure class="fig">${Art.svg(l.pic)}</figure>`:''}<h1 class="lt" id="lt" tabindex="-1">${f(l.t)}</h1>${l.w?`<p class="why">${f(l.w)}</p>`:''}${l.tr==='lap'&&L.fsOn(C.S,TODAY())?'<p class="note">Спершу домашка з курсу. Лишився час: роби цей крок.</p>':''}
@@ -47,7 +47,7 @@ function lesson(id){l=LS.by[id];kind='les';tries={};dirty=0;if(!l){location.repl
  ${X.length?`<div class="blk"><h2>${l.words?'Напиши сам':l.tr==='bot'?'Керуй':X.length>1?'Вправи':'Вправа'}</h2>${X.map(ex).join('')}</div>`:''}
  ${l.pl?`<div class="blk"><h2>Польською на роботі</h2>${list(l.pl,'pl-PL')}</div>`:''}
  ${l.q?.length?`<div class="blk"><h2>Перевір себе</h2><p class="mut sm">Спершу скажи відповідь, потім відкрий.</p>${l.q.map(([a,b])=>`<details class="qa"><summary>${f(a)}</summary><p>${f(b)}</p></details>`).join('')}</div>`:''}
- ${l.words?'':`${/^(read|lap)$/.test(l.tr)?'':'<button class="lnk" data-s="ask">Не виходить? Скопіюй запитання для Claude</button>'}<label class="nt">${l.n?f(l.n):lap?'Що було найважче? Одне речення.':'Поясни своїми словами, ніби другові. 1–2 речення.'}<textarea id="nt" rows="3" placeholder="Можна з помилками, головне сам">${esc(st.t||'')}</textarea></label>`}
+ ${l.words?'':`${/^(read|lap)$/.test(l.tr)?'':'<button class="lnk" data-s="ask">Не виходить? Поклич ментора</button>'}<label class="nt">${l.n?f(l.n):lap?'Що було найважче? Одне речення.':'Поясни своїми словами, ніби другові. 1–2 речення.'}<textarea id="nt" rows="3" placeholder="Можна з помилками, головне сам">${esc(st.t||'')}</textarea></label>`}
  ${l.u||l.u2||l.te?`<div class="blk"><h2>${l.words?'Послухай':/^(read|robo)$/.test(l.tr)?'Посилання':'Хочеш глибше'}</h2>${l.te?`<button class="lk" data-s="go" data-h="t/${l.te}"><span>У довіднику: ${esc(Tech.E[l.te].t)}</span>${ic('M9 5l7 7-7 7')}</button>`:''}${[l.u,l.u2].filter(Boolean).map(u=>`<a class="lk" href="${esc(u[1])}" target="_blank" rel="noopener">${esc(u[0])}${ic('M7 17L17 7M9 7h8v8')}</a>`).join('')}</div>`:''}
  <div class="blk" id="fin">${fin()}</div>${l.tr==='my'?'<button class="wide" data-s="delmy" style="color:var(--hot);font-weight:600;min-height:48px">Видалити цей урок</button>':''}`;
  if(l.lab)stop=Labs.mount(l.lab,$('lab'));document.querySelectorAll('#les .code').forEach(grow);
@@ -74,8 +74,9 @@ async function run(b){const i=+b.dataset.i,x=l.x[i],r=b.querySelector('.res'),t=
 // робот: спершу показуємо, як він їде, потім кажемо, що вийшло
 async function drive(b,i,x,code,r,bt){const my=l,o=await Bot.check(x,code);if(my!==l||!b.isConnected)return;let m=o.runs.findIndex(q=>!q.ok);if(m<0)m=+(b.querySelector('[data-s=map][aria-pressed=true]')?.dataset.j||0);b.querySelectorAll('[data-s=map]').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.j===m));const q=o.runs[m];r.innerHTML='<p class="mut">Їде…</p>';b.querySelector('.bd0').scrollIntoView({block:'center',behavior:'smooth'});halt?.();
  halt=Bot.play(b.querySelector('.bd0'),x.maps[m],q,()=>{if(my!==l||!b.isConnected)return;bt.disabled=false;const e=q.err;r.innerHTML=`<ul class="ts">${o.t.map(([n,k])=>`<li class="${k?'y':'n'}">${ic(k?'M5 13l5 5L19 7':'M7 7l10 10M17 7L7 17')}<span>${esc(n)}</span></li>`).join('')}</ul>${e?`<p class="n">${/^(Error|RangeError|Час)/.test(e.n)?esc(e.m):`${R.ERR[e.n]||'Щось пішло не так.'} <span class="raw">${esc(e.n)}: ${esc(e.m)}</span>`}</p>`:!q.ok?`<p class="n">${q.left?`Лишилось коробок: ${q.left}.`:'Робот не на зарядці.'}</p>`:''}${q.logs.length?`<pre><code>${esc(q.logs.join('\n'))}</code></pre>`:''}${o.ok?'<p class="y">Рівень пройдено!</p>':lost(b,i)}`;if(o.ok)won(b,i)})}
-function ask(){const i=(l.x||[]).findIndex((_,j)=>!st.ok?.[j]),x=l.x?.[i],b=$('les').querySelector(`.ex[data-i="${i}"]`),v=b?.querySelector('.code,.ans')?.value||'',r=b?.querySelector('.res')?.innerText.trim();
- C.copy(x?`Я проходжу урок «${l.t}» (${C.num(l)}) у своїй програмі.\nЗавдання: ${x.d}\n${x.maps?'Карта: '+x.maps.map(m=>m.join(' / ')).join(' ; ')+'. Команди: forward, left, right, pick, wall, box, goal.\n':''}${v?`Мій ${x.k==='type'?'варіант':'код'}:\n${v}\n`:''}${r?`Перевірка каже: ${r}\n`:''}\nНе давай готового розв’язку. Поясни простими словами, де я помиляюсь, і дай одну підказку.`:`Поясни мені тему «${l.t}» інакше: просто, з прикладом із життя або з роботом. Потім постав мені два запитання, щоб перевірити, чи я зрозумів.`,'Скопійовано. Встав у чат із Claude.')}
+// що зараз перед очима: ментор бере звідси вправу, відповідь і результат перевірки
+let cur=-1;
+function ctx(){if(kind!=='les'||!l)return null;let i=l.x?.[cur]?cur:(l.x||[]).findIndex((_,j)=>!st.ok?.[j]);const x=l.x?.[i],b=$('les').querySelector(`.ex[data-i="${i}"]`),p=b?.querySelector('.ops .y,.ops .n'),v=b?.querySelector('.code,.ans')?.value??p?.textContent??'';return{l,i,x,v:x?.s!=null&&x.k!=='type'&&v.trim()===x.s.trim()?'':v.trim(),r:b?.querySelector('.res')?.innerText.trim()||''}}
 function sol(b){const i=+b.dataset.i,x=l.x[i];b.querySelector('.res').innerHTML=x.k==='type'?`<p>Правильно: <code>${esc(x.s)}</code></p><p class="mut sm">Тепер напиши це сам.</p>`:`<p><b>Один із розв’язків</b></p><pre><code>${esc(x.r.replace(/data:image[^"]+/g,'…'))}</code></pre><p class="mut sm">Знайди, чим він відрізняється від твого. Потім напиши сам, не підглядаючи.</p>`}
 /* ---- картки ---- */
 let q=[],tot=0,seen=0,cd=null,open=0;
@@ -95,7 +96,7 @@ function report(){kind='report';l=null;$('les').innerHTML=`${head('Звіт ти
 /* ---- події ---- */
 const ACT={back(){C.back()},say(b){say(b.dataset.t,b.dataset.l)},hide(b){const w=$('les').querySelector('.wl'),h=w.classList.toggle('hid');w.querySelectorAll('.see').forEach(x=>x.classList.remove('see'));b.textContent=h?'Показати переклад':'Сховати переклад'},
  pick(b){const x=b.closest('.ex'),i=+x.dataset.i,j=+b.dataset.j,ok=j===l.x[i].a;x.querySelectorAll('.ops button').forEach(o=>o.classList.remove('n'));b.classList.add(ok?'y':'n');x.querySelector('.res').innerHTML=`<p class="${ok?'y':'n'}">${ok?'Правильно':'Ні. Перечитай пояснення й вибери ще раз.'}</p>`;if(ok)won(x,i)},
- key(b){key(b.closest('.ide').querySelector('textarea'),b.dataset.k)},ask(){ask()},delmy(){const id=l.id,x=C.S.mine[id];C.save('mine',id,{...x,del:true});C.mine();C.toast('Урок видалено',()=>{C.save('mine',id,x);C.mine()});C.back()},
+ key(b){key(b.closest('.ide').querySelector('textarea'),b.dataset.k)},ask(){Mentor.open()},delmy(){const id=l.id,x=C.S.mine[id];C.save('mine',id,{...x,del:true});C.mine();C.toast('Урок видалено',()=>{C.save('mine',id,x);C.mine()});C.back()},
  map(b){const x=b.closest('.ex');halt?.();x.querySelectorAll('[data-s=map]').forEach(q=>q.setAttribute('aria-pressed',q===b));x.querySelector('.bd0').innerHTML=Bot.board(l.x[x.dataset.i].maps[b.dataset.j])},run(b){run(b.closest('.ex'))},sol(b){sol(b.closest('.ex'))},
  reset(b){const x=b.closest('.ex'),i=+x.dataset.i,t=x.querySelector('.code'),old=t.value;const set=v=>{t.value=v;(st.code??={})[i]=v;touch();grow(t);x.querySelector('.res').innerHTML='';peek(x)};set(l.x[i].s);C.toast('Код повернуто на початок',()=>set(old))},
  chk(b){const j=b.dataset.j,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);(st.chk??={})[j]=on;touch(1)},
@@ -107,8 +108,8 @@ const ACT={back(){C.back()},say(b){say(b.dataset.t,b.dataset.l)},hide(b){const w
 const peek=b=>{const x=l.x[b.dataset.i],p=b.querySelector('.pv');if(p&&x.k==='html')R.check(x,b.querySelector('.code').value,p)};let pt=0;
 function init(c){C=c;const E=$('les');
  E.addEventListener('pointerdown',e=>{if(e.target.closest('[data-s=key]'))e.preventDefault()});   // клавіатура телефона не ховається
- E.addEventListener('click',e=>{if(!kind)return;const b=e.target.closest('[data-s]');if(b){if(!b.disabled)ACT[b.dataset.s](b);return}const w=e.target.closest('.wl.hid li');if(w)w.classList.toggle('see')});
- E.addEventListener('submit',e=>{if(!kind)return;e.preventDefault();answer(e.target)});
+ E.addEventListener('click',e=>{if(!kind)return;const o=e.target.closest('.ex');if(o)cur=+o.dataset.i;const b=e.target.closest('[data-s]');if(b){if(!b.disabled)ACT[b.dataset.s](b);return}const w=e.target.closest('.wl.hid li');if(w)w.classList.toggle('see')});
+ E.addEventListener('submit',e=>{if(!kind)return;e.preventDefault();cur=+e.target.closest('.ex').dataset.i;answer(e.target)});
  E.addEventListener('beforeinput',e=>{const t=e.target,s=e.data;if(!s||!/^insert(Text|ReplacementText)$/.test(e.inputType)||!t.matches('.code,.ans'))return;if(s==='}'&&t.matches('.code')){e.preventDefault();return shut(t)}if(!/[“”„«»‘’—]/.test(s))return;if(s.length>2)return;e.preventDefault();ins(t,s.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'").replace(/—/g,'--'))});
  E.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.matches('.code'))return;const a=t.value.slice(0,t.selectionStart),p=a.slice(a.lastIndexOf('\n')+1).match(/^ */)[0],x=/[{([]\s*$/.test(a)?'  ':'';if(!p&&!x)return;e.preventDefault();ins(t,'\n'+p+x)});
  E.addEventListener('input',e=>{if(!kind||!l)return;const t=e.target;if(t.id==='nt'){st.t=t.value;touch();return}if(!t.matches('.code'))return;const b=t.closest('.ex');(st.code??={})[b.dataset.i]=t.value;touch();grow(t);clearTimeout(pt);pt=setTimeout(()=>{if(b.isConnected)peek(b)},700)});
@@ -116,4 +117,4 @@ function init(c){C=c;const E=$('les');
 const quit=()=>{put();stop?.();halt?.();stop=halt=null;window.speechSynthesis?.cancel()};
 function show(k,id){quit();$('les').hidden=false;if(k==='les')lesson(id);else if(k==='cards')cards();else report();$('lt')?.focus({preventScroll:true})}
 function close(){quit();clearTimeout(pt);l=null;kind='';$('les').hidden=true;$('les').innerHTML=''}
-return{init,show,close,put,say,grow,key}})();
+return{init,show,close,put,say,grow,key,ctx}})();

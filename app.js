@@ -92,14 +92,14 @@ function render(){Look.apply(look());if(scr)return;const f=document.activeElemen
 /* ---- адреси: вкладки #today #plan #know #progress, #set налаштування; екрани #l/урок #cards #report #t/стаття #lab/дослід #m/модуль #code/сторінка #add/вид/id ---- */
 const SC={l:[Study,'les'],cards:[Study,'cards'],report:[Study,'report'],t:[Know,'t'],lab:[Know,'lab'],m:[Know,'m'],code:[Know,'code'],add:[Know,'add']};
 function route(){const h=decodeURIComponent(location.hash.slice(1)),[k,a,b]=h.split('/'),s=ready()&&Store.has()&&SC[k];
- if(s){if(!scr)keepY=scrollY;else if(scr!==s[0])scr.close();scr=s[0];document.body.classList.add('st');const e=$('les');e.style.animation='none';scr.show(s[1],a,b);e.offsetHeight;e.style.animation='';scrollTo(0,0);return}
- const was=scr;if(was){was.close();scr=null}document.body.classList.remove('st');const prev=tab;if(h==='goals')seg='goals';tab=V[h]?h:h==='goals'?'plan':h==='tasks'?'set':'today';if(tab!=='today')back=0;render();if(was&&prev===tab)scrollTo(0,keepY);else if(prev!==tab){const v=$('view');v.classList.remove('ent');v.offsetHeight;v.classList.add('ent');scrollTo(0,tab==='today'?0:Math.min(scrollY,look().v.head.h))}}
+ if(s){if(!scr)keepY=scrollY;else if(scr!==s[0])scr.close();scr=s[0];document.body.classList.add('st');Mentor.place(k==='l');const e=$('les');e.style.animation='none';scr.show(s[1],a,b);e.offsetHeight;e.style.animation='';scrollTo(0,0);return}
+ const was=scr;if(was){was.close();scr=null}document.body.classList.remove('st');const prev=tab;if(h==='goals')seg='goals';tab=V[h]?h:h==='goals'?'plan':h==='tasks'?'set':'today';if(tab!=='today')back=0;Mentor.place(tab==='today'&&ready()&&Store.has());render();if(was&&prev===tab)scrollTo(0,keepY);else if(prev!==tab){const v=$('view');v.classList.remove('ent');v.offsetHeight;v.classList.add('ent');scrollTo(0,tab==='today'?0:Math.min(scrollY,look().v.head.h))}}
 addEventListener('hashchange',route);
 const go=h=>{inapp=1;location.hash=h},goBack=()=>{inapp?history.back():location.replace('#today')};
 document.addEventListener('toggle',e=>{const D=e.target.dataset;if(D?.y)openY[D.y]=e.target.open;if(D?.t&&e.target.matches('details'))openT[D.t]=e.target.open},true);
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Не вдалося скопіювати. Виділи текст пальцем.')}}
 const mine=()=>LS.mine(Object.entries(S.mine).filter(([,x])=>x.k==='les'&&!x.del&&x.les).sort((a,b)=>(a[1].n||0)-(b[1].n||0)).map(([id,x])=>({id,...structuredClone(x.les)})));
-const CX={S,save,esc,toast,day,next,num,copy,mine,back:goBack,yt:y=>L.YT[y]};Study.init(CX);Know.init(CX);$('gear').onclick=()=>{location.hash=tab==='set'?'today':'set'};
+const CX={S,save,esc,toast,day,next,num,copy,mine,back:goBack,yt:y=>L.YT[y]};Study.init(CX);Know.init(CX);Mentor.init({...CX,today:()=>L.plan(S,L.today()).list.map(t=>({t:t.next?.length?t.next.map(l=>`${l.t} (${num(l)})`).join('; '):t.title,m:t.m,ok:S.days[L.today()]?.done?.[t.id]!=null}))});$('gear').onclick=()=>{location.hash=tab==='set'?'today':'set'};
 /* ---- дії ---- */
 const wadd=n=>{const d=day(),x=L.copy(S,d);x.water=Math.max(0,Math.min(6000,x.water+n));save('days',d,x)};
 const A={exp(){Store.exp().catch(()=>toast('Копію не збережено'))},imp(){Store.pick(toast)},hab(id){const d=day(),n=L.copy(S,d);if(n.hab[id])delete n.hab[id];else n.hab[id]=true;save('days',d,n)},wplus(){wadd(L.wset(S).ml)},wminus(){wadd(-L.wset(S).ml)},wset(){openW()},look(){startEd()},
