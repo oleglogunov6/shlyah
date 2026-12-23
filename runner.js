@@ -27,22 +27,27 @@ function guard(c){let o='',i=0;const skip=j=>{const q=c[j];if(q==='"'||q==="'"||
  return o}
 const js=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'');
 let seq=0;
-// frame: iframe на сторінці; html: розмітка; code: JavaScript учня або null
-// щоразу нова рамка: інакше кожен запуск додає крок в історію, і «Назад» перестає працювати
-function page(old,html,code,src,tests){return new Promise(done=>{const frame=old.cloneNode(false);frame.removeAttribute('srcdoc');const id='r'+(++seq);let end=0;
- const fin=x=>{if(end)return;end=1;clearTimeout(t);removeEventListener('message',on);done(x)};
- const on=e=>{if(e.data?.id!==id||e.source!==frame.contentWindow)return;if(e.data.h)frame.style.height=Math.max(90,Math.min(440,e.data.h+4))+'px';if(e.data.r)fin(e.data.r)};
- const t=setTimeout(()=>fin({logs:[],res:[],error:{n:'Сторінка не склалася',m:'Перевір, чи закриті теги, дужки } у style та лапки.'}}),3500);
- addEventListener('message',on);
- const boot=code==null?`const run=async()=>{const res=[];for(const t of T){try{res.push({ok:(await new Function('SRC','return ('+t[1]+')')(SRC))===true})}catch(e){res.push({ok:false})}}return{logs,res}}`:`const run=()=>go(CODE,T)`;
- const doc=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{font:16px/1.4 system-ui,sans-serif;color:#14202b;background:#fff}body{margin:12px}</style><script>{${HELP}
+const doc=(id,html,code,src,tests)=>{const boot=code==null?`const run=async()=>{const res=[];for(const t of T){try{res.push({ok:(await new Function('SRC','return ('+t[1]+')')(SRC))===true})}catch(e){res.push({ok:false})}}return{logs,res}}`:`const run=()=>go(CODE,T)`;
+ return `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{font:16px/1.4 system-ui,sans-serif;color:#14202b;background:#fff}body{margin:12px}</style><script>{${HELP}
 const SRC=${js(src)},CODE=${js(code==null?null:guard(code))},T=${js(tests)};${boot}
 const h=()=>parent.postMessage({id:${js(id)},h:document.documentElement.scrollHeight},'*');
 let n=0;window.__g=()=>{if(!n++)Promise.resolve().then(()=>{n=0});if(n>1e6)throw new RangeError('Вічний цикл')};
 addEventListener('submit',e=>{if(e.isTrusted)e.preventDefault()});addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('a'))e.preventDefault()});
-addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(async()=>{h();const r=await run();h();parent.postMessage({id:${js(id)},r},'*')})))}<\/script></head><body>${html}</body></html>`;frame.srcdoc=doc;old.replaceWith(frame)})}
+const fin=async()=>{h();const r=await run();h();parent.postMessage({id:${js(id)},r},'*');new ResizeObserver(h).observe(document.documentElement)};let k=0;const wt=()=>document.documentElement.offsetWidth&&innerWidth||k++>40?fin():setTimeout(wt,25);addEventListener('load',()=>setTimeout(wt,0))}<\/script></head><body>${html}</body></html>`};
+// Дві рамки: одна показує сторінку, друга, невидима й завжди в межах екрана, перевіряє.
+// Рамку поза екраном браузер присипляє: у неї немає розмірів, і перевірка не дочекалась би відповіді.
+// Щоразу нові рамки: інакше кожен запуск додає крок в історію, і «Назад» перестає працювати.
+function page(old,html,code,src,tests,only){const W=old.offsetWidth||343,a='r'+(++seq),frame=old.cloneNode(false);frame.removeAttribute('srcdoc');
+ const hs=e=>{if(!frame.isConnected)return removeEventListener('message',hs);if(e.data?.id===a&&e.source===frame.contentWindow&&e.data.h)frame.style.height=Math.max(90,Math.min(440,e.data.h+4))+'px'};addEventListener('message',hs);
+ frame.srcdoc=doc(a,html,code,src,tests);old.replaceWith(frame);if(only)return Promise.resolve(null);
+ return new Promise(done=>{const b='r'+(++seq),q=document.createElement('iframe');let end=0;q.setAttribute('sandbox',old.getAttribute('sandbox')||'allow-scripts');q.title='Перевірка';q.tabIndex=-1;q.setAttribute('aria-hidden','true');q.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:300px;border:0;opacity:0;pointer-events:none;z-index:-1`;
+  const fin=x=>{if(end)return;end=1;clearTimeout(t);removeEventListener('message',on);q.remove();done(x)};
+  const on=e=>{if(e.data?.id===b&&e.source===q.contentWindow&&e.data.r)fin(e.data.r)};
+  const t=setTimeout(()=>fin({logs:[],res:[],error:{n:'Сторінка не склалася',m:'Перевір, чи закриті теги, дужки } у style та лапки.'}}),5000);
+  addEventListener('message',on);q.srcdoc=doc(b,html,code,src,tests);document.body.append(q)})}
 // ex: вправа; code: що написав учень
-const check=(ex,code,frame)=>ex.k==='html'?page(frame,code,null,code,ex.t):ex.html?page(frame,ex.html,code,code,ex.t):worker(code,ex.t);
+// only: лише показати сторінку, без перевірки
+const check=(ex,code,frame,only)=>ex.k==='html'?page(frame,code,null,code,ex.t,only):ex.html?page(frame,ex.html,code,code,ex.t,only):worker(code,ex.t);
 // пісочниця: сторінка з трьох частин, наживо; журнал приходить через on(рядок)
 let lv=0;function live(old,{h,c,j},on){const id='v'+(++lv),frame=old.cloneNode(false);frame.removeAttribute('srcdoc');const lis=e=>{if(!frame.isConnected)return removeEventListener('message',lis);if(e.source===frame.contentWindow&&e.data?.id===id)on(e.data.m,e.data.bad)};addEventListener('message',lis);
  frame.srcdoc=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{font:16px/1.4 system-ui,sans-serif;color:#14202b;background:#fff}</style><style>${c}</style><script>{${HELP}

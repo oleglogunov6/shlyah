@@ -19,12 +19,14 @@ const text=(m,a,th)=>[RULE,m.q,th?m.th:'','Моє прохання: '+a].filter(
 // адреса не може бути надто довгою: спершу забираємо теорію, потім лишаємо все в буфері
 function url(m,a){for(const th of[1,0]){const u='https://claude.ai/new?q='+encodeURIComponent(text(m,a,th));if(u.length<MAX)return u}return'https://claude.ai/new'}
 let m;
-function open(){m=menu();document.activeElement?.blur();$('mb').innerHTML=`<div><h2 id="mh">Ментор</h2><p class="mut">${C.esc(m.h)}</p></div>${navigator.onLine?'':'<p class="note">Немає інтернету. Ментор відповість, коли він з’явиться.</p>'}<ul class="ls">${m.it.map((q,i)=>`<li><a class="lk" data-i="${i}" target="_blank" rel="noopener" href="${C.esc(url(m,q[2]))}"><span><b>${q[0]}</b><small>${q[1]}</small></span></a></li>`).join('')}</ul><label>Своє запитання<textarea id="mq" rows="2" placeholder="Наприклад: навіщо тут дужки?"></textarea></label><a class="btn" id="ms" data-i="q" target="_blank" rel="noopener" href="https://claude.ai/new">Спитати</a><p class="mut sm">Відкриється Claude з готовим запитом. Порожньо? Натисни й утримуй поле, потім «Вставити»: текст уже скопійовано.</p><button class="soft" id="mx">Закрити</button>`;$('md').showModal();$('md').scrollTop=0}
-function init(c){C=c;$('mn').onclick=open;const d=$('md');
+// у версії всередині Claude замість цього меню працює живий ментор (live.js)
+function open(force){if(typeof Live!=='undefined'&&force!==1)return Live.open();m=menu();document.activeElement?.blur();$('mb').innerHTML=`<div><h2 id="mh">Ментор</h2><p class="mut">${C.esc(m.h)}</p></div>${navigator.onLine?'':'<p class="note">Немає інтернету. Ментор відповість, коли він з’явиться.</p>'}<ul class="ls">${m.it.map((q,i)=>`<li><a class="lk" data-i="${i}" target="_blank" rel="noopener" href="${C.esc(url(m,q[2]))}"><span><b>${q[0]}</b><small>${q[1]}</small></span></a></li>`).join('')}</ul><label>Своє запитання<textarea id="mq" rows="2" placeholder="Наприклад: навіщо тут дужки?"></textarea></label><a class="btn" id="ms" data-i="q" target="_blank" rel="noopener" href="https://claude.ai/new">Спитати</a><p class="mut sm">Відкриється Claude з готовим запитом. Порожньо? Натисни й утримуй поле, потім «Вставити»: текст уже скопійовано.</p><button class="soft" id="mx">Закрити</button>`;$('md').showModal();$('md').scrollTop=0}
+function init(c){C=c;$('mn').onclick=()=>open();const d=$('md');
  d.addEventListener('input',()=>$('ms').href=url(m,$('mq').value.trim()));
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#mx'))return d.close();const a=e.target.closest('a[data-i]');if(!a)return;
   const own=a.dataset.i==='q',t=own?$('mq').value.trim():m.it[a.dataset.i][2];if(!t){e.preventDefault();$('mq').focus();return}
   C.copy(text(m,t,1),'Запит скопійовано. Встав його, якщо поле в Claude порожнє.');d.close()});
  addEventListener('hashchange',()=>d.open&&d.close())}
-const place=v=>{$('mn').hidden=!v};
-return{init,open,place,menu,text,url}})();
+const place=v=>{$('mn').hidden=typeof Live!=='undefined'?Live.on():!v};
+const info=()=>{const t=C.today();return`Пройдено уроків: ${Logic.passed(C.S).size}. Сьогодні зроблено ${t.filter(x=>x.ok).length} з ${t.length} завдань.`};
+return{init,open,place,menu,text,url,info}})();

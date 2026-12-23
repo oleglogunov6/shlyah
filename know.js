@@ -41,7 +41,7 @@ function module(id){const m=Road.by[id];if(!m)return location.replace('#plan');c
  <div class="note"><h3>Розписати докладно</h3><p>Коли дійдеш сюди, скопіюй прохання в чат. Claude зробить уроки саме з цих тем, а ти вставиш їх у програму.</p><button class="soft wide" data-s="askm" style="margin-top:12px">Скопіювати прохання</button></div>`}
 /* ---- стаття довідника ---- */
 const PH=new Set(['server','wifi']);
-async function photo(x){const b=$('ph');if(!b)return;if(!(/^(comp|el|auto|rob)$/.test(x.c)||PH.has(x.id)))return b.remove();
+async function photo(x){const b=$('ph');if(!b)return;if(Store.cloud||!(/^(comp|el|auto|rob)$/.test(x.c)||PH.has(x.id)))return b.remove();
  try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=800&titles='+encodeURIComponent(x.en)),p=(await r.json()).query.pages[0];if(!p.thumbnail?.source)throw 0;if(cur!==x||!b.isConnected)return;
   const i=new Image();i.crossOrigin='anonymous';i.alt='Справжнє фото: '+x.t;i.onload=()=>{b.innerHTML='';const g=document.createElement('figure');g.className='pho';g.append(i);g.insertAdjacentHTML('beforeend',`<figcaption>Фото: <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a></figcaption>`);b.append(g)};i.onerror=()=>b.remove();i.src=p.thumbnail.source}
  catch{if(b.isConnected)b.innerHTML=`<p class="mut sm">Справжнє фото з’явиться тут, коли буде інтернет.</p>`}}
@@ -68,7 +68,7 @@ const setPart=k=>{part=k;$('les').querySelectorAll('[data-s=part]').forEach(b=>b
 const live=()=>{seen=[];const l=$('cl');if(!l)return;l.hidden=true;Runner.live($('les').querySelector('.pv'),cd,(m,bad)=>{const e=$('cl');if(!e)return;seen.push((bad?'✗ ':'')+m);if(seen.length>30)seen.shift();e.hidden=false;e.firstChild.textContent=seen.join('\n')})};
 const keepC=()=>{clearTimeout(tm);tm=0;if(!cd||cd.fresh===1)return;const{id,fresh,...x}=cd;C.save('mine',id,{k:'code',...x,at:L.today()})};
 const html=()=>`<!DOCTYPE html>\n<html lang="uk">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(cd.t||'Моя сторінка')}</title>\n<style>\n${cd.c}</style>\n</head>\n<body>\n${cd.h}<script>\n${cd.j}</`+`script>\n</body>\n</html>\n`;
-async function send(){const f=new File([html()],(cd.t||'storinka').replace(/[^\p{L}\d _-]/gu,'').trim()+'.html',{type:'text/html'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+async function send(){const f=new File([html()],(cd.t||'storinka').replace(/[^\p{L}\d _-]/gu,'').trim()+'.html',{type:'text/html'});if(Store.cloud)return Store.file(f.name,html()).catch(()=>C.toast('Файл не збережено'));try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 /* ---- додати своє ---- */
 const lvl=()=>{const m=L.passed(C.S);return Object.keys(LS.TR).filter(k=>k!=='my').map(k=>`${LS.TR[k].n} ${LS.TR[k].l.filter(l=>m.has(l.id)).length}/${LS.TR[k].l.length}`).join(', ')};
 const ASK=t=>`Зроби мені один урок для моєї програми «Шлях». Тема: ${t||'(впиши тему)'}.

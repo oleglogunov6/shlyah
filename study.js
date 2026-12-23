@@ -51,7 +51,7 @@ function lesson(id){l=LS.by[id];kind='les';cur=-1;tries={};dirty=0;if(!l){locati
  ${l.u||l.u2||l.te?`<div class="blk"><h2>${l.words?'Послухай':/^(read|robo)$/.test(l.tr)?'Посилання':'Хочеш глибше'}</h2>${l.te?`<button class="lk" data-s="go" data-h="t/${l.te}"><span>У довіднику: ${esc(Tech.E[l.te].t)}</span>${ic('M9 5l7 7-7 7')}</button>`:''}${[l.u,l.u2].filter(Boolean).map(u=>`<a class="lk" href="${esc(u[1])}" target="_blank" rel="noopener">${esc(u[0])}${ic('M7 17L17 7M9 7h8v8')}</a>`).join('')}</div>`:''}
  <div class="blk" id="fin">${fin()}</div>${l.tr==='my'?'<button class="wide" data-s="delmy" style="color:var(--hot);font-weight:600;min-height:48px">Видалити цей урок</button>':''}`;
  if(l.lab)stop=Labs.mount(l.lab,$('lab'));document.querySelectorAll('#les .code').forEach(grow);
- document.querySelectorAll('#les .ex').forEach(b=>{const x=l.x[b.dataset.i];if(b.querySelector('.pv'))R.check(x,b.querySelector('.code').value,b.querySelector('.pv'))})}
+ document.querySelectorAll('#les .ex').forEach(b=>{const x=l.x[b.dataset.i];if(b.querySelector('.pv'))R.check(x,b.querySelector('.code').value,b.querySelector('.pv'),1)})}
 const grow=t=>{t.style.height='auto';t.style.height=Math.min(520,t.scrollHeight+4)+'px'};
 // вставка через команду редактора: так працює «скасувати» на телефоні
 const ins=(t,s)=>{t.focus({preventScroll:true});if(!document.execCommand('insertText',false,s)){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -76,7 +76,7 @@ async function drive(b,i,x,code,r,bt){const my=l,o=await Bot.check(x,code);if(my
  halt=Bot.play(b.querySelector('.bd0'),x.maps[m],q,()=>{if(my!==l||!b.isConnected)return;bt.disabled=false;const e=q.err;r.innerHTML=`<ul class="ts">${o.t.map(([n,k])=>`<li class="${k?'y':'n'}">${ic(k?'M5 13l5 5L19 7':'M7 7l10 10M17 7L7 17')}<span>${esc(n)}</span></li>`).join('')}</ul>${e?`<p class="n">${/^(Error|RangeError|Час)/.test(e.n)?esc(e.m):`${R.ERR[e.n]||'Щось пішло не так.'} <span class="raw">${esc(e.n)}: ${esc(e.m)}</span>`}</p>`:!q.ok?`<p class="n">${q.left?`Лишилось коробок: ${q.left}.`:'Робот не на зарядці.'}</p>`:''}${q.logs.length?`<pre><code>${esc(q.logs.join('\n'))}</code></pre>`:''}${o.ok?'<p class="y">Рівень пройдено!</p>':lost(b,i)}`;if(o.ok)won(b,i)})}
 // що зараз перед очима: ментор бере звідси вправу, відповідь і результат перевірки
 let cur=-1;
-function ctx(){if(kind!=='les'||!l)return null;let i=l.x?.[cur]?cur:(l.x||[]).findIndex((_,j)=>!st.ok?.[j]);const x=l.x?.[i],b=$('les').querySelector(`.ex[data-i="${i}"]`),p=b?.querySelector('.ops .y,.ops .n'),v=b?.querySelector('.code,.ans')?.value??p?.textContent??'';return{l,i,x,v:x?.s!=null&&x.k!=='type'&&v.trim()===x.s.trim()?'':v.trim(),r:b?.querySelector('.res')?.innerText.trim()||''}}
+function ctx(){if(kind!=='les'||!l)return null;let i=l.x?.[cur]?cur:(l.x||[]).findIndex((_,j)=>!st.ok?.[j]);const x=l.x?.[i],b=$('les').querySelector(`.ex[data-i="${i}"]`),p=b?.querySelector('.ops .y,.ops .n'),v=b?.querySelector('.code,.ans')?.value??p?.textContent??'';return{l,i,x,own:!!l.x?.[cur],v:x?.s!=null&&x.k!=='type'&&v.trim()===x.s.trim()?'':v.trim(),r:b?.querySelector('.res')?.innerText.trim()||''}}
 function sol(b){const i=+b.dataset.i,x=l.x[i];b.querySelector('.res').innerHTML=x.k==='type'?`<p>Правильно: <code>${esc(x.s)}</code></p><p class="mut sm">Тепер напиши це сам.</p>`:`<p><b>Один із розв’язків</b></p><pre><code>${esc(x.r.replace(/data:image[^"]+/g,'…'))}</code></pre><p class="mut sm">Знайди, чим він відрізняється від твого. Потім напиши сам, не підглядаючи.</p>`}
 /* ---- картки ---- */
 let q=[],tot=0,seen=0,cd=null,open=0;
@@ -105,7 +105,7 @@ const ACT={back(){C.back()},say(b){say(b.dataset.t,b.dataset.l)},hide(b){const w
   put();const d=C.day();C.save('days',d,L.finish(C.S,d,l.id));$('fin').innerHTML=fin();$('fin').scrollIntoView({block:'center'})},
  undo(){const n=L.unfinish(C.S,l.id);if(n)C.save('days',n.date,n);$('fin').innerHTML=fin()},go(b){location.replace('#'+b.dataset.h)},
  flip(){open=1;draw();if(!matchMedia('(pointer:coarse)').matches)$('les').querySelector('[data-s=g1]').focus()},g0(){mark(0)},g1(){mark(1)},g2(){mark(2)},more(){cards()}};
-const peek=b=>{const x=l.x[b.dataset.i],p=b.querySelector('.pv');if(p&&x.k==='html')R.check(x,b.querySelector('.code').value,p)};let pt=0;
+const peek=b=>{const x=l.x[b.dataset.i],p=b.querySelector('.pv');if(p&&x.k==='html')R.check(x,b.querySelector('.code').value,p,1)};let pt=0;
 function init(c){C=c;const E=$('les');
  E.addEventListener('pointerdown',e=>{if(e.target.closest('[data-s=key]'))e.preventDefault()});   // клавіатура телефона не ховається
  E.addEventListener('click',e=>{if(!kind)return;const o=e.target.closest('.ex');if(o)cur=+o.dataset.i;const b=e.target.closest('[data-s]');if(b){if(!b.disabled)ACT[b.dataset.s](b);return}const w=e.target.closest('.wl.hid li');if(w)w.classList.toggle('see')});

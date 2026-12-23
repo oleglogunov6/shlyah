@@ -16,7 +16,6 @@ try{upgrade()}catch(e){console.error(e)}
 const snap=c=>({docs:Object.keys(D[c]||{}).map(id=>({id,data:()=>D[c][id]})),metadata:{fromCache:false}});
 const col=c=>({orderBy(){return this},limit(){return this},onSnapshot(f){subs.push([c,f]);setTimeout(()=>f(snap(c)),0);return()=>{}}});
 const db={collection:col,doc:p=>({async set(d){const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1);D[c]??={};D[c][id]=JSON.parse(JSON.stringify(d));put(K,D);subs.forEach(s=>s[0]===c&&s[1](snap(c)))}})};
-window.claude={use:async n=>n==='db'?db:null};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
  // нова версія встановилась: показуємо її, щойно програму відкриють знову
@@ -29,4 +28,4 @@ let arm=0;
 function pick(say){if(has()&&!arm){arm=1;setTimeout(()=>arm=0,6000);return say('Копія замінить увесь прогрес. Натисни ще раз, щоб обрати файл.')}
  arm=0;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.append(i);
  i.onchange=async()=>{try{const x=JSON.parse(await i.files[0].text());if(x.app!=='shlyah'||!Array.isArray(x.plan?.tasks)||!Array.isArray(x.plan?.goals)||!x.db)throw 0;put(PK,x.plan);put(K,{...E(),...x.db});localStorage.removeItem(OLD);location.reload()}catch{say('Це не файл цієї програми. Обери свій план або копію.')}};i.click()}
-return{has,exp,pick}})();
+return{has,exp,pick,db:async()=>db}})();

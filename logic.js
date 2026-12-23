@@ -5,7 +5,7 @@ const f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const today=()=>f(new Date()),add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return f(d)},dow=s=>(dt(s).getDay()+6)%7+1,monday=s=>add(s,1-dow(s));
 // Особистий план лежить у пам'яті телефону, не в цьому файлі.
-const PL=(()=>{try{return JSON.parse(localStorage.getItem('shlyah-plan'))||{}}catch{return{}}})();
+const PL=globalThis.PLAN||(()=>{try{return JSON.parse(localStorage.getItem('shlyah-plan'))||{}}catch{return{}}})();
 const START=PL.start||'2026-12-22',T=PL.tasks||[],H=PL.habits||[],DG=PL.goals||[],YT=PL.yt||{};
 const YEARS=['2027','2028','2029','2030','2031'];
 const GR=[['2027a','2027, січень – березень','Січень – березень'],['2027b','2027, квітень – червень','Квітень – червень'],['2027c','2027, липень – вересень','Липень – вересень'],['2027d','2027, жовтень – грудень','Жовтень – грудень'],['2028','2028',''],['2029','2029',''],['2030','2030',''],['2031','2031','']];
