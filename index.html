@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Шлях до майбутнього</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Шлях"><meta name="theme-color" content="#8fd0f5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"><link rel="stylesheet" href="more.css">
 <style>
 :root{color-scheme:light dark;--acL:#0a57c2;--acD:#6db0ff;--onL:#fff;--onD:#0b1824;--bg:light-dark(#fff,#0f1e2b);--ink:light-dark(#14202b,#eef5fa);--mut:light-dark(#4f5e6b,#a9bccb);--line:light-dark(#d9e1e7,#2b4154);--blue:light-dark(var(--acL),var(--acD));--on:light-dark(var(--onL),var(--onD));--card:color-mix(in srgb,var(--blue) 7%,var(--bg));--tint:color-mix(in srgb,var(--blue) 17%,var(--bg));--hot:light-dark(#b92d14,#ff9c86);--hotbg:light-dark(#ffe9e3,#46251f);
 --sky1:light-dark(#8fd0f5,#0d2740);--sky2:light-dark(#ffe2b5,#3b5a78);--h1:light-dark(#a9cfc0,#2b4f5c);--h2:light-dark(#6fb58a,#1f4249);--h3:light-dark(#3f9668,#17343a);--road:light-dark(#3a4147,#0b1318);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -17,11 +17,10 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 header{background:linear-gradient(var(--sky1),var(--sky2) 62%);position:relative;overflow:hidden;height:calc(var(--head-h) + env(safe-area-inset-top,0px))}
 .in{max-width:640px;margin:auto;padding-inline:16px}header .in{position:relative;z-index:1;padding-top:calc(18px + env(safe-area-inset-top,0px))}h1{font-size:var(--head-t);line-height:1.05;font-weight:800;max-width:7em}
 #date{font-weight:600;margin-top:6px}#road{position:absolute;inset:auto 0 0;width:100%;height:min(290px,calc(var(--head-h) - 40px));overflow:visible}#road text{font:800 13px Overpass,system-ui,sans-serif;fill:#fff;text-anchor:middle}
-#look{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;background:light-dark(#ffffffd9,#0f1e2bd9);display:grid;place-items:center}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #msg{background:var(--hotbg);padding:10px 0;font-weight:600}
 </style>
-<header data-g="head"><div class="in"><h1>Шлях до майбутнього</h1><p id="date"></p><button id="look" aria-label="Змінити вигляд"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+<header data-g="head"><div class="in"><h1>Шлях до майбутнього</h1><p id="date"></p><button id="gear" aria-label="Налаштування"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/></svg></button></div>
 <svg id="road" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Дорога від 2027 до 2031 року, машинка показує твій прогрес, у кінці робот"></svg></header>
 <div id="msg" role="status" hidden><div class="in" id="msgt"></div></div>
 <style>
@@ -101,11 +100,18 @@ code{font-family:var(--mono);font-size:.9em;background:var(--tint);padding:.12em
 <script src="lessons.js"></script>
 <script src="lessons-js.js"></script>
 <script src="english.js"></script>
+<script src="lessons-tech.js"></script>
 <script src="lessons-more.js"></script>
+<script src="art.js"></script>
+<script src="tech.js"></script>
+<script src="road.js"></script>
 <script src="store.js"></script>
 <script src="logic.js"></script>
 <script src="look.js"></script>
 <script src="runner.js"></script>
+<script src="bot.js"></script>
+<script src="labs.js"></script>
 <script src="study.js"></script>
+<script src="know.js"></script>
 <script src="app.js"></script>
 </body></html>

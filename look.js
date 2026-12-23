@@ -10,11 +10,11 @@ head:{n:'Картинка',p:{h:['Висота',180,440,320,'px'],t:['Розмі
 note:{n:'Картки',p:{r:['Заокруглення',0,40,18,'px'],p:['Відступ усередині',10,32,16,'px']}},
 text:{n:'Текст',p:{t:['Звичайний текст',14,21,16,'px'],z:['Заголовки',18,36,24,'px']}}};
 const COL=[['#0a57c2','Синій'],['#0b7a75','Бірюзовий'],['#a3361b','Цегляний'],['#a81e5b','Малиновий'],['#5b3fb5','Фіолетовий'],['#2b3640','Графітовий']];
-const OR=['tasks','bonus','water','habits','goal'];
+const OR=['tasks','bonus','fact','water','habits','goal'];
 function norm(x){x=x||{};const v={};for(const g in G){v[g]={};for(const k in G[g].p){const p=G[g].p[k],n=Number(x.v?.[g]?.[k]);v[g][k]=Number.isFinite(n)&&x.v?.[g]?.[k]!=null?Math.min(p[2],Math.max(p[1],n)):p[3]}}
  const o=(Array.isArray(x.order)?x.order:[]).filter((b,i,a)=>OR.includes(b)&&a.indexOf(b)===i);
  // порядок, збережений до появи нового блока: він стає одразу за завданнями
- for(const b of OR)if(!o.includes(b)){if(b==='bonus')o.splice(o.indexOf('tasks')+1,0,b);else o.push(b)}
+ for(const b of OR)if(!o.includes(b)){const p=OR[OR.indexOf(b)-1];if(o.length&&p&&o.includes(p))o.splice(o.indexOf(p)+1,0,b);else o.push(b)}
  return{v,color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:COL[0][0],theme:['light','dark'].includes(x.theme)?x.theme:'',order:o,hide:(Array.isArray(x.hide)?x.hide:[]).filter(b=>OR.includes(b))}}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('');
 const lum=a=>{const[r,g,b]=a.map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};

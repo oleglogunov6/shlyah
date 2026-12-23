@@ -43,10 +43,16 @@ addEventListener('submit',e=>{if(e.isTrusted)e.preventDefault()});addEventListen
 addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(async()=>{h();const r=await run();h();parent.postMessage({id:${js(id)},r},'*')})))}<\/script></head><body>${html}</body></html>`;frame.srcdoc=doc;old.replaceWith(frame)})}
 // ex: вправа; code: що написав учень
 const check=(ex,code,frame)=>ex.k==='html'?page(frame,code,null,code,ex.t):ex.html?page(frame,ex.html,code,code,ex.t):worker(code,ex.t);
+// пісочниця: сторінка з трьох частин, наживо; журнал приходить через on(рядок)
+let lv=0;function live(old,{h,c,j},on){const id='v'+(++lv),frame=old.cloneNode(false);frame.removeAttribute('srcdoc');const lis=e=>{if(!frame.isConnected)return removeEventListener('message',lis);if(e.source===frame.contentWindow&&e.data?.id===id)on(e.data.m,e.data.bad)};addEventListener('message',lis);
+ frame.srcdoc=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{font:16px/1.4 system-ui,sans-serif;color:#14202b;background:#fff}</style><style>${c}</style><script>{${HELP}
+const S=(m,bad)=>parent.postMessage({id:'${id}',m,bad},'*');for(const k of ['log','info','warn','error'])console[k]=(...a)=>S(a.map(fmt).join(' '),k==='error');addEventListener('error',e=>S(e.message,true));addEventListener('unhandledrejection',e=>S(String(e.reason),true));
+let n=0;window.__g=()=>{if(!n++)Promise.resolve().then(()=>{n=0});if(n>1e6)throw new RangeError('Вічний цикл')};try{localStorage}catch{Object.defineProperty(window,'localStorage',{value:ls})}
+addEventListener('submit',e=>e.preventDefault());addEventListener('click',e=>{const a=e.target.closest?.('a');if(a&&!/^#/.test(a.getAttribute('href')||'#'))e.preventDefault()})}<\/script></head><body>${h}<script>${guard(j).replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;old.replaceWith(frame);return frame}
 // відповіді, які вписують: пробіли, лапки й тире з телефона приводимо до звичайних
 const plain=s=>String(s).replace(/[“”„«»]/g,'"').replace(/[‘’ʼ]/g,"'").replace(/—/g,'--').replace(/\s+/g,' ').trim();
 const EXP=[["let's",'let us'],["can't",'cannot'],['can not','cannot'],["won't",'will not'],["n't",' not'],["'m",' am'],["'re",' are'],["'ll",' will'],["'ve",' have'],["'d",' would'],["what's",'what is'],["where's",'where is'],["it's",'it is'],["that's",'that is'],["he's",'he is'],["she's",'she is'],["there's",'there is'],["who's",'who is'],["how's",'how is'],["deadline's",'deadline is']];
 const eng=s=>{let t=plain(s).toLowerCase().replace(/--/g,' ').replace(/[.,!?;:"()]/g,' ');for(const[a,b]of EXP)t=t.replaceAll(a,b);return t.replace(/\s+/g,' ').trim()};
 const typed=(ex,v)=>ex.a.some(a=>a instanceof RegExp?a.test(plain(v)):ex.en?eng(a)===eng(v):plain(a).toLowerCase()===plain(v).toLowerCase());
-return{check,typed,plain,eng,ERR,nice}})();
+return{check,live,typed,plain,eng,ERR,nice}})();
 if(typeof module!=='undefined')module.exports=Runner;

@@ -101,9 +101,16 @@ const RQ=['Одна думка звідси своїми словами, без 
 const BOOKS=[['«Атомні звички»',18,'Автор Джеймс Клір. Електронна версія є в Книгарні «Є»: 280 грн станом на грудень 2026. Немає книжки сьогодні? Прочитай уривок на сайті магазину.',['Де взяти електронну книжку','https://book-ye.com.ua/authors/dzheyms-klir/']],['«Грокаємо алгоритми»',22,'Автор Адітья Бхаргава. Багато малюнків і мало формул. Приклади коду там на Python: читай їх як схему, а пиши своє на JavaScript.',null]];
 const READ=BOOKS.flatMap(([b,n,note,u],k)=>Array.from({length:n},(_,i)=>({id:`read-${k+1}-${String(i+1).padStart(2,'0')}`,t:`${b}, день ${i+1}`,w:'20 хвилин. Телефон у режимі «Не турбувати».',p:[...(i?[]:[note]),'Під час читання познач одне місце, до якого хочеш повернутись.'],n:RQ[i%RQ.length],u:i?null:u})));
 /* ---- збираємо все разом ---- */
+// малюнки, досліди й статті довідника для уроків, написаних раніше
+const EXT={'git-01':{pic:'git',te:'git'},'git-06':{pic:'lock'},'git-08':{pic:'git'},'web-01':{pic:'browser'},'web-06':{pic:'box',lab:'box'},'web-09':{pic:'flex',lab:'flex'},'web-15':{lab:'contrast'},'js-01':{pic:'code',te:'code'},'js-29':{pic:'api',te:'api'},'kata-09':{pic:'robot'},'kata-18':{lab:'guess'},'kata-20':{pic:'optic'},
+'robo-01':{pic:'robot'},'robo-02':{pic:'resistor',te:'resistor',lab:'ohm'},'robo-03':{pic:'induct',te:'optic'},'robo-04':{pic:'servo',te:'servo'},'robo-05':{pic:'plc',te:'plc'},'robo-06':{pic:'gate',lab:'gates'},'robo-07':{pic:'motor',lab:'seal'},'robo-08':{pic:'conveyor',te:'conveyor'},'robo-09':{pic:'estop',te:'estop'},'robo-10':{pic:'arm',te:'arm',lab:'arm'},'lap-19':{pic:'hmi'}};
 const Lessons=(()=>{
-const TR={git:{n:'Git',u:'урок',min:30,l:GIT},web:{n:'HTML і CSS',u:'урок',min:45,l:WEB},js:{n:'JavaScript',u:'урок',min:30,l:JS},kata:{n:'Задачі JS',u:'задача',min:45,l:KATA},en:{n:'Англійська',u:'набір',min:25,l:EN},robo:{n:'Роботи',u:'урок',min:30,l:ROBO},lap:{n:'Проєкти',u:'крок',min:45,l:LAP},read:{n:'Читання',u:'',min:20,l:READ}};
-const by={};for(const k in TR)TR[k].l.forEach((l,i)=>{l.tr=k;l.i=i+1;by[l.id]=l});
+const TR={},by={};
+const add=(k,n,u,min,l)=>{TR[k]={n,u,min,l};l.forEach((x,i)=>{x.tr=k;x.i=i+1;Object.assign(x,EXT[x.id]);by[x.id]=x})};
+add('git','Git','урок',30,GIT);add('web','HTML і CSS','урок',45,WEB);add('js','JavaScript','урок',30,JS);add('kata','Задачі JS','задача',45,KATA);add('en','Англійська','набір',25,EN);
+add('tech','Як це працює','урок',20,TECH);add('math','Математика робота','урок',20,MATH);add('robo','Роботи','урок',30,ROBO);add('bot','Керуй роботом','рівень',15,BOTS);add('lap','Проєкти','крок',45,LAP);add('read','Читання','',20,READ);
+// власні уроки, які додав сам
+const mine=l=>{for(const id in by)if(by[id].tr==='my')delete by[id];delete TR.my;if(l.length)add('my','Мої уроки','урок',20,l)};
 // картки уроку: f питання, a відповідь, lang мова озвучення
 const cards=l=>[...(l.q||[]).map((c,i)=>({id:l.id+':q'+i,f:c[0],a:c[1]})),...(l.words||[]).map((c,i)=>({id:l.id+':w'+i,f:c[0],a:c[1],lang:'en-US'})),...(l.pl||[]).map((c,i)=>({id:l.id+':p'+i,f:c[0],a:c[1],lang:'pl-PL'}))];
 const D=[1,2,3,4,5,6,7],W=[1,2,3,4,5],WS=[1,2,3,4,5,6];
@@ -112,10 +119,11 @@ const TASKS=[
 {id:'s-code',title:'Git, потім JavaScript',tracks:['git','js'],mins:30,days:W,place:'shift',end:'Домашка з курсу або один розділ на uk.javascript.info'},
 {id:'s-web',title:'HTML і CSS, потім задачі',tracks:['web','kata'],mins:45,days:WS,place:'shift',end:'Codewars, 8 kyu: одна задача на JavaScript'},
 {id:'s-en',title:'Англійська',tracks:['en'],mins:25,days:WS,place:'shift',end:'Домашка з англійської або 10 нових слів'},
-{id:'s-read',title:'Читання',tracks:['read'],mins:20,days:W,place:'shift',nodebt:true,end:'Наступна книжка: 20 хвилин'},
-{id:'s-robo',title:'Роботи й автоматика',tracks:['robo'],mins:30,days:[6],place:'shift',nodebt:true,end:'Одне відео про роботів англійською і три нові слова'},
+{id:'s-read',title:'Читання',tracks:['read'],mins:20,days:[1,3,5],place:'shift',nodebt:true,end:'Наступна книжка: 20 хвилин'},
+{id:'s-tech',title:'Як це працює',tracks:['tech','math'],mins:20,days:[2,4],place:'shift',nodebt:true,end:'Одна нова стаття в довіднику'},
+{id:'s-robo',title:'Роботи й автоматика',tracks:['robo','bot'],mins:30,days:[6],place:'shift',nodebt:true,end:'Одне відео про роботів англійською і три нові слова'},
 {id:'s-lap',title:'Проєкт за ноутбуком',tracks:['lap'],mins:45,days:[1,2,3,4,6,7],place:'home',one:true,end:'Свій проєкт: один маленький крок і коміт'},
 {id:'s-report',type:'report',title:'Звіт тижня для Claude',mins:10,days:[7],place:'shift',nodebt:true}
 ].map((t,i)=>({kind:'task',from:'',to:'',ord:i,...t}));
-return{TR,by,cards,TASKS,VER:3}})();
+return{TR,by,cards,mine,TASKS,VER:4}})();
 if(typeof module!=='undefined')module.exports=Lessons;

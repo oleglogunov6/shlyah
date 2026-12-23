@@ -1,6 +1,6 @@
 // Сховище в телефоні. Дані лежать у localStorage, інтернет не потрібен.
 const Store=(()=>{
-const K='shlyah-db',PK='shlyah-plan',OLD='shlyah-before-v3',E=()=>({days:{},items:{},marks:{},look:{},cards:{},notes:{}});let D=E();const subs=[];
+const K='shlyah-db',PK='shlyah-plan',OLD='shlyah-before-v3',E=()=>({days:{},items:{},marks:{},look:{},cards:{},notes:{},mine:{},road:{}});let D=E();const subs=[];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 D={...D,...(get(K)||{})};
 const day=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
@@ -8,8 +8,8 @@ const day=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth(
 const PAST=['exam','git','html','words','theory','drill','memory','english','polish','read','check','idea','laptop0','laptop','projsat','projsun'];
 function upgrade(){const p=get(PK);if(!p||p.v>=Lessons.VER)return;
  if(!localStorage.getItem(OLD))put(OLD,{plan:p,db:D});
- const keep=(p.tasks||[]).filter(t=>t.id==='examday').map(t=>({...t,solo:true,ord:-1}));
- p.tasks=[...keep,...Lessons.TASKS.map(t=>({...t,from:day()}))];p.v=Lessons.VER;
+ const old={};(p.tasks||[]).forEach(t=>old[t.id]=t);const keep=old.examday?[{...old.examday,solo:true,ord:-1}]:[];
+ p.tasks=[...keep,...Lessons.TASKS.map(t=>({...t,from:old[t.id]?.from||day()}))];p.v=Lessons.VER;
  for(const id of PAST)delete D.items[id];
  put(K,D);put(PK,p)}
 try{upgrade()}catch(e){console.error(e)}

@@ -90,7 +90,11 @@ function forecast(S){const L=tasks(S),m=passed(S),out={},t0=today();for(const t 
 /* ---- картки: інтервальне повторення ---- */
 // перевірено на 90 днях плану: черга не росте, на день виходить 40–60 карток
 const IV=[1,3,8,21,60,150];
-const deck=(S,m=passed(S))=>{const o=[];for(const[id,d]of m){const l=LS().by[id];if(!l)continue;for(const c of LS().cards(l)){const s=S.cards?.[c.id];o.push({...c,les:id,tr:l.tr,b:s?.b??0,l:s?.l??0,n:s?.n??0,due:s?.due??add(d,1)})}}return o};
+const deck=(S,m=passed(S))=>{const o=[],put=(c,tr,d)=>{const s=S.cards?.[c.id];o.push({...c,tr,b:s?.b??0,l:s?.l??0,n:s?.n??0,due:s?.due??add(d,1)})};
+ for(const[id,d]of m){const l=LS().by[id];if(l)for(const c of LS().cards(l))put(c,l.tr,d)}
+ // власні картки й статті довідника, які взяв у колоду
+ for(const id in S.mine||{}){const x=S.mine[id];if(x.del)continue;if(x.k==='card')put({id:'m:'+id,f:x.f,a:x.a,lang:x.lang||''},'m',x.at);else if(x.k==='tech'&&typeof Tech!=='undefined'&&Tech.E[x.ref])put(Tech.card({id:x.ref,...Tech.E[x.ref]}),'t',x.at)}
+ return o};
 const due=(S,d,m)=>deck(S,m).filter(c=>c.due<=d).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:a.b-b.b);
 // ok: 0 не знав, 1 знав, 2 легко
 const grade=(c,ok,d)=>{const b=ok?Math.min(IV.length-1,c.b+ok):0;return{b,l:c.l+(ok?0:1),n:c.n+1,due:add(d,IV[b])}};
@@ -110,7 +114,7 @@ function report(S,d){const m=passed(S),a=add(d,-6),out=[],ds=Array.from({length:
  const dk=deck(S,m),weak=dk.filter(c=>c.l>=2).sort((x,y)=>y.l-x.l).slice(0,12);out.push(`Картки: у колоді ${dk.length}, міцно знаю ${dk.filter(c=>c.b>=3).length}.`);if(weak.length)out.push('Найважчі: '+weak.map(c=>c.f).join('; ')+'.');
  const wt=ds.map(x=>S.days[x]?.water||0).filter(Boolean);if(wt.length)out.push(`Вода: у середньому ${(wt.reduce((x,y)=>x+y,0)/wt.length/1000).toFixed(1).replace('.',',')} л. Сон від 7 годин: ${ds.filter(x=>habDone(S,x,'h-sleep')).length} з 7.`);
  const nt=Object.entries(S.notes||{}).filter(([,n])=>n.t&&n.d>=a&&n.d<=d).sort((x,y)=>x[1].d<y[1].d?-1:1);if(nt.length){out.push('','Мої пояснення своїми словами:');for(const[id,n]of nt)out.push(`- ${LS().by[id]?.t||id}: ${n.t}`)}
- const nx=[['git','js'],['web','kata'],['en'],['lap']].map(k=>queue({tracks:k},m)[0]).filter(Boolean).map(l=>l.t);if(nx.length)out.push('','Далі за планом: '+nx.join('; ')+'.');
+ const nx=[['git','js'],['web','kata'],['en'],['tech','math'],['lap']].map(k=>queue({tracks:k},m)[0]).filter(Boolean).map(l=>l.t);if(nx.length)out.push('','Далі за планом: '+nx.join('; ')+'.');
  return out.join('\n')}
 
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
