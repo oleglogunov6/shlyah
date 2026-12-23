@@ -36,8 +36,13 @@ label>input.ans{border:1.5px solid var(--mut);background:var(--bg);border-radius
 .fm{display:grid;gap:16px}.fm textarea{border:1.5px solid var(--mut);border-radius:12px;padding:12px;font-size:16px;font-weight:400;background:var(--bg);width:100%}#cl{max-height:180px;overflow:auto}
 
 #mn{position:absolute;right:12px;bottom:calc(var(--pb,0px) + var(--nav-h) + 24px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:800;box-shadow:0 4px 16px #0004}.st #mn{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-#md{max-height:88dvh;overflow:auto;margin:auto auto calc(12px + env(safe-area-inset-bottom,0px))}#mb{display:grid;gap:14px}#mb .ls{--g:8px}#mb small{display:block;color:var(--mut);font-weight:400;font-size:.86em}#mb textarea{border:1.5px solid var(--mut);border-radius:14px;padding:12px;font-weight:400;font-size:16px;background:var(--bg);width:100%;resize:vertical}#mb a.btn{display:grid;place-items:center;text-decoration:none}
+#md{max-height:88dvh;overflow:auto;margin:auto auto calc(12px + env(safe-area-inset-bottom,0px) + var(--cb,0px))}#mb{display:grid;gap:14px}#mb .ls{--g:8px}#mb small{display:block;color:var(--mut);font-weight:400;font-size:.86em}#mb textarea{border:1.5px solid var(--mut);border-radius:14px;padding:12px;font-weight:400;font-size:16px;background:var(--bg);width:100%;resize:vertical}#mb a.btn{display:grid;place-items:center;text-decoration:none}
 
 /* картки: кнопка ментора не лягає на відповіді */
 body:has(.cbt) #mn{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
-#n-mentor{color:var(--blue)}@media(max-width:360px){nav :is(a,button){font-size:min(var(--nav-t),11.5px)}}
+#n-mentor{color:var(--blue)}
+/* будь-який екран: великий текст на малому телефоні переноситься, а не вилазить за край */
+nav :is(a,button){font-size:min(var(--nav-t),3.4vw)}header h1{font-size:min(var(--head-t),11.4vw)}h1,h2,h3,b,strong{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+@media(min-width:680px){.lh{box-shadow:0 0 0 100vmax light-dark(var(--acL),#1b3247);clip-path:inset(0 -100vmax)}}
+/* палець на меню чи панелі не має тягнути всю сторінку; у списків завжди є запас 1px, щоб рух лишався всередині */
+nav,#mn,#toast,.lh{touch-action:manipulation}nav>div,#mn{touch-action:none}#app::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}.keys,#chips{touch-action:pan-x;overscroll-behavior:contain}dialog{overscroll-behavior:contain;max-height:calc(100% - 24px - var(--cb,0px));overflow-y:auto}

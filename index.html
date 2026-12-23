@@ -8,7 +8,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{height:100%;overscroll-behavior:none}
-body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;padding:var(--ct,0px) 0 var(--cb,0px);background:var(--bg);color:var(--ink);font:var(--text-t)/1.45 Overpass,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;padding:var(--ct,0px) 0 calc(var(--cb,0px) + var(--nav-b,0px));background:var(--bg);color:var(--ink);font:var(--text-t)/1.45 Overpass,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 #stage{position:relative;flex:1 1 0;min-height:0}#app{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:72px 40px;padding-bottom:calc(var(--pb,0px) + var(--nav-h) + 90px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,p{margin:0}h2{font-size:var(--text-z);line-height:1.15;font-weight:800}h3{font-size:1.06em}ul,ol{list-style:none;margin:0;padding:0}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
