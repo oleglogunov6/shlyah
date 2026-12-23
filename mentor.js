@@ -27,6 +27,6 @@ function init(c){C=c;$('mn').onclick=()=>open();const d=$('md');
   const own=a.dataset.i==='q',t=own?$('mq').value.trim():m.it[a.dataset.i][2];if(!t){e.preventDefault();$('mq').focus();return}
   C.copy(text(m,t,1),'Запит скопійовано. Встав його, якщо поле в Claude порожнє.');d.close()});
  addEventListener('hashchange',()=>d.open&&d.close())}
-const place=v=>{$('mn').hidden=typeof Live!=='undefined'?Live.on():!v};
+const place=v=>{$('mn').hidden=!v||typeof Live!=='undefined'&&Live.on()};
 const info=()=>{const t=C.today();return`Пройдено уроків: ${Logic.passed(C.S).size}. Сьогодні зроблено ${t.filter(x=>x.ok).length} з ${t.length} завдань.`};
 return{init,open,place,menu,text,url,info}})();
