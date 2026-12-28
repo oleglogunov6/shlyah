@@ -2,7 +2,7 @@
 :root{--art:light-dark(#e3eef8,#c9d9e8);--fl:light-dark(#dfe9f2,#22394e);--wl:light-dark(#5c6b77,#6d8296)}
 .art{display:block;width:100%;background:var(--art);border-radius:14px}
 #les{animation:scr .24s cubic-bezier(.2,.8,.3,1)}#view.ent{animation:scr .22s cubic-bezier(.2,.8,.3,1)}@keyframes scr{from{opacity:0;transform:translateY(10px)}}
-.fig{margin:0}.fig .art{border-radius:22px;max-height:230px}.lead{font-size:1.14em;font-weight:600;margin-top:-10px;line-height:1.35}
+.rdg{display:grid;gap:15px;font-size:1.05em;line-height:1.58;overflow-wrap:break-word}.rdg h2{font-size:1.2em;margin-top:12px}.fig{margin:0}.fig .art{border-radius:22px;max-height:230px}.lead{font-size:1.14em;font-weight:600;margin-top:-10px;line-height:1.35}
 #gear{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;background:light-dark(#ffffffd9,#0f1e2bd9);display:grid;place-items:center;padding:0}
 .find{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;color:var(--mut)}.find input{border:0;background:none;min-height:52px;width:100%;font-size:17px;color:var(--ink);outline:0;-webkit-appearance:none}.find:focus-within{outline:3px solid var(--blue)}
 .kb{display:grid;gap:26px;margin-top:-8px}.chips,.rail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.chips::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}.chips button{flex:none;min-height:44px;border-radius:22px;padding:0 16px;font-weight:600;background:var(--tint)}.chips [aria-pressed=true]{background:var(--blue);color:var(--on)}
