@@ -1,6 +1,6 @@
 // Сховище в телефоні. Дані лежать у localStorage, інтернет не потрібен.
 const Store=(()=>{
-const K='shlyah-db',PK='shlyah-plan',OLD='shlyah-before-v3',E=()=>({days:{},items:{},marks:{},look:{},cards:{},notes:{},mine:{},road:{}});let D=E();const subs=[];
+const K='shlyah-db',PK='shlyah-plan',OLD='shlyah-before-v3',E=()=>({days:{},items:{},marks:{},look:{},cards:{},notes:{},mine:{},road:{},lib:{}});let D=E();const subs=[];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 D={...D,...(get(K)||{})};
 const day=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};

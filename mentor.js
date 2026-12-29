@@ -3,9 +3,9 @@ const Mentor=(()=>{
 const $=i=>document.getElementById(i),MAX=7000;let C,on='';
 const RULE='Будь моїм ментором. Веди українською, простими словами, по одному маленькому кроку. Після кожного кроку став одне запитання й чекай моєї відповіді. Готовий розв’язок не давай: краще підказка. Якщо я помилився, покажи, де саме, і дай спробувати ще раз. Я початківець і пишу з телефона.';
 const cut=(s,n)=>s.length>n?s.slice(0,n)+'\n…':s;
-const les=c=>`Мій урок: «${c.l.t}» (${C.num(c.l)}).`;
+const les=c=>c.l.vt==='exam'?`Я складаю ${c.l.t}. Це залік: підказок і відповідей не давай, лише підбадьор.`:`Мій урок: «${c.l.t}» (${C.num(c.l)}).`;
 const theory=l=>[l.tx?`Текст розділу:\n${l.tx.map(s=>s.replace(/^(## |```)/,'')).join('\n')}\nСпробуй: ${l.act}`:'',l.p?.length?'У поясненні було:\n'+l.p.map(s=>'- '+s).join('\n'):'',l.words?'Слова: '+l.words.map(w=>w[0]).join(', '):'',l.c?'Приклад:\n'+l.c:''].filter(Boolean).join('\n');
-const task=c=>!c.x?'':`Вправа ${c.i+1}: ${c.x.d}${c.x.o?'\nВаріанти: '+c.x.o.join(' / '):''}${c.x.html?'\nГотова сторінка:\n'+cut(c.x.html,500):''}${c.x.maps?'\nКарта: '+c.x.maps.map(m=>m.join(' / ')).join(' ; ')+'. Команди: forward, left, right, pick, wall, box, goal.':''}`;
+const task=c=>!c.x?'':`Вправа ${c.i+1}: ${c.x.d}${c.x.k==='sql'?`\nТаблиці: ${Object.entries(Sql.tables(c.x.db)).map(([t,q])=>`${t}(${q.c.join(', ')})`).join('; ')}`:''}${c.x.o?'\nВаріанти: '+c.x.o.join(' / '):''}${c.x.html?'\nГотова сторінка:\n'+cut(c.x.html,500):''}${c.x.maps?'\nКарта: '+c.x.maps.map(m=>m.join(' / ')).join(' ; ')+'. Команди: forward, left, right, pick, wall, box, goal.':''}`;
 const work=c=>!c.x?'':(c.v?`Я написав:\n${cut(c.v,1200)}`:'Я ще нічого не написав.')+(c.r?`\nПрограма каже: ${cut(c.r,400)}`:'');
 // що можна попросити: [назва, пояснення, прохання, чи треба вправа]
 function menu(){const c=Study.ctx();

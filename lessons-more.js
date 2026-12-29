@@ -108,9 +108,21 @@ const EXT={'git-01':{pic:'git',te:'git'},'git-06':{pic:'lock'},'git-08':{pic:'gi
 'robo-01':{pic:'robot'},'robo-02':{pic:'resistor',te:'resistor',lab:'ohm'},'robo-03':{pic:'induct',te:'optic'},'robo-04':{pic:'servo',te:'servo'},'robo-05':{pic:'plc',te:'plc'},'robo-06':{pic:'gate',lab:'gates'},'robo-07':{pic:'motor',lab:'seal'},'robo-08':{pic:'conveyor',te:'conveyor'},'robo-09':{pic:'estop',te:'estop'},'robo-10':{pic:'arm',te:'arm',lab:'arm'},'lap-19':{pic:'hmi'}};
 const Lessons=(()=>{
 const TR={},by={};
-const add=(k,n,u,min,l)=>{TR[k]={n,u,min,l};l.forEach((x,i)=>{x.tr=k;x.i=i+1;Object.assign(x,EXT[x.id]);by[x.id]=x})};
-add('git','Git','урок',30,GIT);add('web','HTML і CSS','урок',45,WEB);add('js','JavaScript','урок',30,JS);add('kata','Задачі JS','задача',45,KATA);add('en','Англійська','набір',25,EN);
-add('tech','Як це працює','урок',20,TECH);add('math','Математика робота','урок',20,MATH);add('robo','Роботи','урок',30,ROBO);add('bot','Керуй роботом','рівень',15,BOTS);add('lap','Проєкти','крок',45,LAP);add('read','Читання','',20,READ);
+const SLOT={git:'s-code',js:'s-code',web:'s-web',kata:'s-web',en:'s-en',tech:'s-tech',math:'s-tech',robo:'s-robo',bot:'s-robo',lap:'s-lap',read:'s-read'};
+const add=(k,n,u,min,l,slot=SLOT[k])=>{TR[k]={n,u,min,l,slot};l.forEach((x,i)=>{x.tr=k;x.i=i+1;Object.assign(x,EXT[x.id]);by[x.id]=x})};
+add('git','Git','урок',30,GIT);add('web','HTML і CSS','урок',45,[...WEB,...WEB2]);add('js','JavaScript','урок',30,[...JS,...JS2]);add('kata','Задачі JS','задача',45,KATA);
+add('ts','TypeScript','урок',30,TS,'s-code');add('sql','SQL і бази даних','урок',35,SQLL,'s-web');add('node','Сервер на Node.js','урок',35,NODE,'s-code');add('en','Англійська','набір',25,[...EN,...EN2]);
+add('tech','Як це працює','урок',20,TECH);add('math','Математика робота','урок',20,MATH);add('robo','Роботи','урок',30,ROBO);add('bot','Керуй роботом','рівень',15,BOTS);add('lap','Проєкти','крок',45,[...LAP,...LAP2]);add('read','Читання','',20,READ);
+// уроки з бібліотеки: додаються без оновлення програми. Той самий id замінює урок, after ставить після вказаного, now робить найближчим
+const BASE=Object.fromEntries(Object.entries(TR).map(([k,t])=>[k,{...t,l:[...t.l]}])),OK=x=>!!x&&typeof x==='object'&&/^[a-z][\w-]{2,40}$/.test(x.id||'')&&!!x.t&&typeof x.tr==='string';
+function extend(packs){for(const k in TR)if(k!=='my'){if(BASE[k])TR[k]={...BASE[k],l:[...BASE[k].l]};else delete TR[k]}for(const id in by)if(by[id].lib)delete by[id];for(const k in BASE)for(const l of BASE[k].l)by[l.id]=l;
+ for(const p of packs){for(const k in p.tracks||{}){const t=p.tracks[k];if(!TR[k]&&t?.n)TR[k]={n:String(t.n),u:String(t.u||'урок'),min:+t.min||20,slot:t.slot,l:[]}}
+  for(const x of p.ls||[]){if(!OK(x)||!TR[x.tr])continue;const l={...structuredClone(x),lib:p.id,ck:x.ck||p.at},t=TR[l.tr].l;
+   if(l.te&&!(typeof Tech!=='undefined'&&Tech.E[l.te]))delete l.te;if(l.lab&&!(typeof Labs!=='undefined'&&Labs.L[l.lab]))delete l.lab;for(const k of['u','u2'])if(l[k]&&!/^https:\/\//.test(l[k][1]||''))delete l[k];
+   // у базі немає регулярних виразів: рядок «re:…» у відповіді стає шаблоном
+   for(const q of l.x||[])if(q.k==='type'&&!q.en)q.a=q.a.map(a=>{try{return String(a).startsWith('re:')?new RegExp(a.slice(3)):a}catch{return a}});
+   const i=t.findIndex(y=>y.id===l.id),a=l.after?t.findIndex(y=>y.id===l.after):-1;if(i>=0)t[i]=l;else if(a>=0)t.splice(a+1,0,l);else t.push(l);by[l.id]=l}}
+ for(const k in TR)TR[k].l.forEach((x,i)=>x.i=i+1);Lessons.rev++}
 // власні уроки, які додав сам
 const mine=l=>{for(const id in by)if(by[id].tr==='my')delete by[id];delete TR.my;if(l.length)add('my','Мої уроки','урок',20,l)};
 // картки уроку: f питання, a відповідь, lang мова озвучення
@@ -127,5 +139,5 @@ const TASKS=[
 {id:'s-lap',title:'Проєкт за ноутбуком',tracks:['lap'],mins:45,days:[1,2,3,4,6,7],place:'home',one:true,end:'Свій проєкт: один маленький крок і коміт'},
 {id:'s-report',type:'report',title:'Звіт тижня для Claude',mins:10,days:[7],place:'shift',nodebt:true}
 ].map((t,i)=>({kind:'task',from:'',to:'',ord:i,...t}));
-return{TR,by,cards,mine,TASKS,VER:4}})();
+return{TR,by,cards,mine,extend,TASKS,VER:4,CK:'2026-12-29',rev:0}})();
 if(typeof module!=='undefined')module.exports=Lessons;

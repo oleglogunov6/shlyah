@@ -56,8 +56,10 @@ let n=0;window.__g=()=>{if(!n++)Promise.resolve().then(()=>{n=0});if(n>1e6)throw
 addEventListener('submit',e=>e.preventDefault());addEventListener('click',e=>{const a=e.target.closest?.('a');if(a&&!/^#/.test(a.getAttribute('href')||'#'))e.preventDefault()})}<\/script></head><body>${h}<script>${guard(j).replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;old.replaceWith(frame);return frame}
 // відповіді, які вписують: пробіли, лапки й тире з телефона приводимо до звичайних
 const plain=s=>String(s).replace(/[“”„«»]/g,'"').replace(/[‘’ʼ]/g,"'").replace(/—/g,'--').replace(/\s+/g,' ').trim();
-const EXP=[["let's",'let us'],["can't",'cannot'],['can not','cannot'],["won't",'will not'],["n't",' not'],["'m",' am'],["'re",' are'],["'ll",' will'],["'ve",' have'],["'d",' would'],["what's",'what is'],["where's",'where is'],["it's",'it is'],["that's",'that is'],["he's",'he is'],["she's",'she is'],["there's",'there is'],["who's",'who is'],["how's",'how is'],["deadline's",'deadline is']];
+const EXP=[["let's",'let us'],["can't",'cannot'],['can not','cannot'],["won't",'will not'],["n't",' not'],["'m",' am'],["'re",' are'],["'ll",' will'],["'ve",' have'],["'d",' would'],["what's",'what is'],["where's",'where is'],["it's",'it is'],["that's",'that is'],["he's",'he is'],["she's",'she is'],["there's",'there is'],["who's",'who is'],["how's",'how is'],["'s",' is']];
 const eng=s=>{let t=plain(s).toLowerCase().replace(/--/g,' ').replace(/[.,!?;:"()]/g,' ');for(const[a,b]of EXP)t=t.replaceAll(a,b);return t.replace(/\s+/g,' ').trim()};
-const typed=(ex,v)=>ex.a.some(a=>a instanceof RegExp?a.test(plain(v)):ex.en?eng(a)===eng(v):plain(a).toLowerCase()===plain(v).toLowerCase());
-return{check,live,typed,plain,eng,ERR,nice}})();
+// «(a|b)» в англійському взірці означає будь-який із варіантів
+const VC=new Map,vr=a=>{if(typeof a!=='string'||!a.includes('|'))return[a];let r=VC.get(a);if(!r){r=[''];for(const p of a.split(/(\([^()]*\))/)){const o=/^\(.*\|.*\)$/.test(p)?p.slice(1,-1).split('|'):[p];r=r.flatMap(x=>o.map(y=>x+y))}VC.set(a,r=[...new Set(r.map(eng))])}return r};
+const typed=(ex,v)=>ex.en?ex.a.some(a=>vr(a).some(b=>eng(b)===eng(v))):ex.a.some(a=>a instanceof RegExp?a.test(plain(v)):plain(a).toLowerCase()===plain(v).toLowerCase());
+return{check,live,typed,plain,eng,vr,ERR,nice}})();
 if(typeof module!=='undefined')module.exports=Runner;
