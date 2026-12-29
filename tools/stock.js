@@ -30,7 +30,7 @@ const ce=(S.chat.errors?.e||[]).filter(x=>x.d>=since).slice(-40);if(ce.length){c
 console.log('\nСВОЇМИ СЛОВАМИ (шукай хибні пояснення)');
 for(const[id,d]of done.filter(([,d])=>d>=since)){const t=S.notes[id]?.t;if(t)console.log(`- ${d} ${id} «${LS.by[id]?.t||id}»: ${String(t).replace(/\s+/g,' ').slice(0,500)}`)}
 const hard=Object.keys(S.notes).filter(i=>S.notes[i].fb===3),easy=Object.keys(S.notes).filter(i=>S.notes[i].fb===1);console.log(`\nВІДГУК. Важко: ${hard.map(i=>i+' «'+(LS.by[i]?.t||'')+'»').join('; ')||'немає'}. Легко: ${easy.length}.`);
-console.log('\nПОБАЖАННЯ');const w=Object.entries(S.mine).filter(([,x])=>x.k==='wish'&&!x.ls&&!x.ans);console.log(w.length?w.map(([id,x])=>`- mine/${id} (${x.at||''}): ${x.t}${x.n?' | '+x.n:''}`).join('\n'):'- нових немає');
+console.log('\nПОБАЖАННЯ');const w=Object.entries(S.mine).filter(([,x])=>x.k==='wish'&&!x.ls&&!x.ans);console.log(w.length?w.map(([id,x])=>`- mine/${id} (${x.at||''}): ${x.t}`).join('\n'):'- нових немає');
 const own=Object.entries(S.mine).filter(([,x])=>x.k==='les').map(([,x])=>x.les?.t).filter(Boolean);if(own.length)console.log('Уроки, які він замовив сам: '+own.join('; '));
 const next={};for(const id in LS.by){const z=id.match(/^(.*?)(\d+)$/);if(z)next[z[1]]=Math.max(next[z[1]]||0,+z[2])}
 console.log('\nОСТАННІ НОМЕРИ id: '+Object.entries(next).map(([k,n])=>k+String(n).padStart(2,'0')).join(', '));
