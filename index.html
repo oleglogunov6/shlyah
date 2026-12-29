@@ -19,12 +19,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 <style>
 header{background:linear-gradient(var(--sky1),var(--sky2) 62%);position:relative;overflow:hidden;height:calc(var(--head-h) + env(safe-area-inset-top,0px))}
 .in{max-width:640px;margin:auto;padding-inline:16px}header .in{position:relative;z-index:1;padding-top:calc(18px + env(safe-area-inset-top,0px))}h1{font-size:var(--head-t);line-height:1.05;font-weight:800;max-width:7em}
-#date{font-weight:600;margin-top:6px}#road{position:absolute;inset:auto 0 0;width:100%;height:min(290px,calc(var(--head-h) - 40px));overflow:visible}#road text{font:800 13px Overpass,system-ui,sans-serif;fill:#fff;text-anchor:middle}
+#date{font-weight:600;margin-top:6px}#road{cursor:pointer;-webkit-tap-highlight-color:transparent;position:absolute;inset:auto 0 0;width:100%;height:min(290px,calc(var(--head-h) - 40px));overflow:visible}#road text{font:800 13px Overpass,system-ui,sans-serif;fill:#fff;text-anchor:middle}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #msg{background:var(--hotbg);padding:10px 0;font-weight:600}
 </style>
 <header data-g="head"><div class="in"><h1>Шлях до майбутнього</h1><p id="date"></p><button id="gear" aria-label="Налаштування"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/></svg></button></div>
-<svg id="road" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Дорога від 2027 до 2031 року, машинка показує твій прогрес, у кінці робот"></svg></header>
+<svg id="road" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Дорога від 2027 до 2031 року, машинка показує твій прогрес. Відкрити план на 5 років"></svg></header>
 <div id="msg" role="status" hidden><div class="in" id="msgt"></div></div>
 <style>
 main{max-width:640px;margin:auto;padding:20px 16px 0}section{display:grid;gap:26px}.blk{display:grid;gap:14px}

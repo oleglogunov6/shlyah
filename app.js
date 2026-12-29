@@ -93,8 +93,10 @@ function render(){Look.apply(look());if(scr)return;const f=document.activeElemen
 const SC={l:[Study,'les'],cards:[Study,'cards'],report:[Study,'report'],t:[Know,'t'],lab:[Know,'lab'],m:[Know,'m'],code:[Know,'code'],add:[Know,'add'],fix:[Study,'fix'],exam:[Study,'exam'],new:[Grow,'new'],make:[Grow,'make']};
 function route(){const h=decodeURIComponent(location.hash.slice(1)),[k,a,b]=h.split('/'),s=ready()&&Store.has()&&SC[k];
  if(s){if(!scr)keepY=Shell.y();else if(scr!==s[0])scr.close();scr=s[0];document.body.classList.add('st');Mentor.place(k==='l'||Store.cloud);const e=$('les');e.style.animation='none';scr.show(s[1],a,b);e.offsetHeight;e.style.animation='';const r=ret?.h===location.hash?ret.y:0;if(r)ret=null;Shell.to(r);return}
- const was=scr;if(was){was.close();scr=null}document.body.classList.remove('st');const prev=tab;if(h==='goals')seg='goals';tab=V[h]?h:h==='goals'?'plan':h==='tasks'?'set':'today';if(tab!=='today')back=0;Mentor.place(false);render();if(was&&prev===tab)Shell.to(keepY);else if(prev!==tab){const v=$('view');v.classList.remove('ent');v.offsetHeight;v.classList.add('ent');Shell.to(tab==='today'?0:Math.min(Shell.y(),look().v.head.h))}}
-addEventListener('hashchange',route);$('tabs').onclick=e=>{if(e.target.closest('#n-mentor'))Mentor.open()};
+ const was=scr;if(was){was.close();scr=null}document.body.classList.remove('st');const prev=tab;if(h==='goals'||h==='road')seg=h;tab=V[h]?h:h==='goals'||h==='road'?'plan':h==='tasks'?'set':'today';if(tab!=='today')back=0;Mentor.place(false);render();if(was&&prev===tab)Shell.to(keepY);else if(prev!==tab){const v=$('view');v.classList.remove('ent');v.offsetHeight;v.classList.add('ent');Shell.to(tab==='today'?0:Math.min(Shell.y(),look().v.head.h))}}
+addEventListener('hashchange',route);
+// малюнок дороги вгорі відкриває «5 років»
+$('road').onclick=()=>{if(draft)return;if(location.hash==='#road'){seg='road';render()}else location.hash='road'};$('road').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('road').onclick()}};$('tabs').onclick=e=>{if(e.target.closest('#n-mentor'))Mentor.open()};
 // ret: розділ і місце в ньому, куди вертає «Назад» зі статті довідника
 let ret=null;const out=h=>{ret={h:location.hash,y:Shell.y()};go(h)};
 const go=h=>{inapp=1;location.hash=h},goBack=()=>{inapp?history.back():location.replace('#today')};
