@@ -50,7 +50,7 @@ def chrome():
     return g[-1] if g else None
 
 def text(l):
-    o = [l.get('t', ''), l.get('w', ''), l.get('fin', ''), l.get('tx', '')] + (l.get('p') or []) + [w[1] for w in l.get('words') or []]
+    o = [l.get('t', ''), l.get('w', ''), l.get('fin', '')] + (l['tx'] if isinstance(l.get('tx'), list) else [l.get('tx') or '']) + (l.get('p') or []) + [w[1] for w in l.get('words') or []]
     for x in l.get('x') or []: o += [x.get('d', '')] + (x.get('o') or []) + [t[0] for t in x.get('t') or []]
     for q in l.get('q') or []: o += q
     return [s for s in o if isinstance(s, str)]
@@ -89,6 +89,7 @@ def shape(P, name, I):
         if not l.get('src') or not all(len(s) == 2 and s[1].startswith('https://') for s in l['src']): b('', 'src: джерела [назва, https-адреса]')
         for k in ('u', 'u2'):
             if l.get(k) and not str(l[k][1]).startswith('https://'): b('', f'{k}: лише https')
+        if l.get('tx') is not None and not isinstance(l['tx'], (str, list)): b('', 'tx: один рядок тексту')
         for q in l.get('words') or []:
             if len(q) != 2: b('', 'слово: [англійською, українською]', q); continue
             if q[0].lower() in words: w('', 'слово вже було', q[0])
@@ -122,7 +123,21 @@ with sync_playwright() as p:
     ids = [l.get('id') for P in packs for l in P.get('ls') or []]
     if ALL: ids += I['ids']
     elif OLD: ids += random.sample([i for i in I['ids'] if not i.startswith('read')], min(OLD, len(I['ids'])))
-    r = pg.evaluate(RUN, ids); bad += r['bad']; b.close()
+    r = pg.evaluate(RUN, ids); bad += r['bad']
+    # справжня програма: кожен новий урок має відкритись, без помилок і без тексту за краєм
+    if packs:
+        c = b.new_context(viewport={'width': 375, 'height': 700}, service_workers='block'); q = c.new_page(); qe = []; q.on('pageerror', lambda e: None if 'sandboxed' in str(e) else qe.append(str(e)))
+        q.route('**/*', lambda z: z.continue_() if '127.0.0.1' in z.request.url else z.abort())
+        q.add_init_script('if(top===self&&!localStorage["shlyah-plan"]){localStorage.setItem("shlyah-plan",JSON.stringify({start:"2026-12-22",tasks:[],goals:[],habits:[]}));localStorage.setItem("shlyah-db",JSON.stringify({lib:' + json.dumps(dict(zip(names, packs))) + '}))}')
+        q.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); q.wait_for_function('typeof Lessons=="object"&&typeof Study=="object"'); q.wait_for_timeout(400)
+        for l in [l for P in packs for l in P.get('ls') or []]:
+            qe.clear(); q.evaluate('i=>{location.hash="l/"+i}', l.get('id')); q.wait_for_timeout(180)
+            h = q.locator('#les h1'); t = h.first.inner_text() if h.count() else ''
+            if qe or t.strip() != l.get('t', '').strip(): bad.append([l.get('id'), '', 'урок не відкривається', qe[:1] or t])
+            o = q.evaluate('''()=>{const a=document.getElementById('les'),w=a.getBoundingClientRect().right;return[...a.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>w+1&&!e.closest('.lh,svg,pre,.tw,.keys,.chips,textarea,.bd0,iframe')}).slice(0,2).map(e=>e.tagName+' '+(e.textContent||'').trim().slice(0,60))}''')
+            if o: warn.append([l.get('id'), '', 'щось вилазить за край', o])
+        c.close()
+    b.close()
 spell([l for P in packs for l in P.get('ls') or []])
 for x in warn: print('УВАГА ', *[json.dumps(q, ensure_ascii=False) if not isinstance(q, str) else q for q in x if q != ''])
 for x in bad: print('ПОМИЛКА', *[json.dumps(q, ensure_ascii=False) if not isinstance(q, str) else q for q in x if q != ''])

@@ -119,6 +119,10 @@ function extend(packs){for(const k in TR)if(k!=='my'){if(BASE[k])TR[k]={...BASE[
  for(const p of packs){for(const k in p.tracks||{}){const t=p.tracks[k];if(!TR[k]&&t?.n)TR[k]={n:String(t.n),u:String(t.u||'урок'),min:+t.min||20,slot:t.slot,l:[]}}
   for(const x of p.ls||[]){if(!OK(x)||!TR[x.tr])continue;const l={...structuredClone(x),lib:p.id,ck:x.ck||p.at},t=TR[l.tr].l;
    if(l.te&&!(typeof Tech!=='undefined'&&Tech.E[l.te]))delete l.te;if(l.lab&&!(typeof Labs!=='undefined'&&Labs.L[l.lab]))delete l.lab;for(const k of['u','u2'])if(l[k]&&!/^https:\/\//.test(l[k][1]||''))delete l[k];
+   // довгий текст приходить одним рядком: ділимо на абзаци, заголовки й код
+   if(typeof l.tx==='string')l.tx=l.tx.split(/```\w*\n([\s\S]*?)\n?```/).flatMap((s,i)=>i%2?['```'+s]:s.split(/\n{2,}/).map(z=>z.trim()).filter(Boolean));
+   // чого програма не зрозуміє, того не показує: один кривий урок не має зламати решту
+   for(const k of['p','x','q','words','src','act','tx','pl'])if(l[k]!=null&&!Array.isArray(l[k]))delete l[k];if(l.x)l.x=l.x.filter(q=>q&&/^(type|pick|js|html|sql|bot)$/.test(q.k)&&typeof q.d==='string'&&(q.k==='pick'?Array.isArray(q.o):q.k==='type'?Array.isArray(q.a):q.k==='js'||q.k==='html'?Array.isArray(q.t):true));
    // у базі немає регулярних виразів: рядок «re:…» у відповіді стає шаблоном
    for(const q of l.x||[])if(q.k==='type'&&!q.en)q.a=q.a.map(a=>{try{return String(a).startsWith('re:')?new RegExp(a.slice(3)):a}catch{return a}});
    const i=t.findIndex(y=>y.id===l.id),a=l.after?t.findIndex(y=>y.id===l.after):-1;if(i>=0)t[i]=l;else if(a>=0)t.splice(a+1,0,l);else t.push(l);by[l.id]=l}}
