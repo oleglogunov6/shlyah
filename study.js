@@ -55,7 +55,8 @@ function lesson(id){l=LS.by[id];kind='les';cur=-1;tries={};dirty=0;if(!l){locati
  document.querySelectorAll('#les .ex').forEach(b=>{const x=l.x[b.dataset.i];if(b.querySelector('.pv'))R.check(x,b.querySelector('.code').value,b.querySelector('.pv'),1)})}
 const grow=t=>{t.style.height='auto';t.style.height=Math.min(520,t.scrollHeight+4)+'px'};
 // вставка через команду редактора: так працює «скасувати» на телефоні
-const ins=(t,s)=>{t.focus({preventScroll:true});if(!document.execCommand('insertText',false,s)){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}};
+// Safari на свою ж вставку знову кидає beforeinput: поки вставляємо самі, обробник нижче мовчить, інакше } викликала б себе без кінця
+let own=0;const ins=(t,s)=>{own++;try{t.focus({preventScroll:true});if(!document.execCommand('insertText',false,s)){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}}finally{own--}};
 const key=(t,k)=>{if(k==='}')return shut(t);const p=t.selectionStart;ins(t,k==='⇥'?'  ':k);const i=k.indexOf('\n  \n');if(i>0){const q=p+i+3;t.setSelectionRange(q,q)}};
 // дужка, що закриває, сама стає під свій рядок
 const shut=t=>{const p=t.selectionStart,a=t.value.slice(0,p);if(p===t.selectionEnd&&/^ {2,}$/.test(a.slice(a.lastIndexOf('\n')+1)))t.setSelectionRange(p-2,p);ins(t,'}')};
@@ -111,7 +112,7 @@ function init(c){C=c;const E=$('les');
  E.addEventListener('pointerdown',e=>{if(e.target.closest('[data-s=key]'))e.preventDefault()});   // клавіатура телефона не ховається
  E.addEventListener('click',e=>{if(!kind)return;const o=e.target.closest('.ex');if(o)cur=+o.dataset.i;const b=e.target.closest('[data-s]');if(b){if(!b.disabled)ACT[b.dataset.s](b);return}const w=e.target.closest('.wl.hid li');if(w)w.classList.toggle('see')});
  E.addEventListener('submit',e=>{if(!kind)return;e.preventDefault();cur=+e.target.closest('.ex').dataset.i;answer(e.target)});
- E.addEventListener('beforeinput',e=>{const t=e.target,s=e.data;if(!s||!/^insert(Text|ReplacementText)$/.test(e.inputType)||!t.matches('.code,.ans'))return;if(s==='}'&&t.matches('.code')){e.preventDefault();return shut(t)}if(!/[“”„«»‘’—]/.test(s))return;if(s.length>2)return;e.preventDefault();ins(t,s.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'").replace(/—/g,'--'))});
+ E.addEventListener('beforeinput',e=>{const t=e.target,s=e.data;if(own||!s||!/^insert(Text|ReplacementText)$/.test(e.inputType)||!t.matches('.code,.ans'))return;if(s==='}'&&t.matches('.code')){e.preventDefault();return shut(t)}if(!/[“”„«»‘’—]/.test(s))return;if(s.length>2)return;e.preventDefault();ins(t,s.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'").replace(/—/g,'--'))});
  E.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.matches('.code'))return;const a=t.value.slice(0,t.selectionStart),p=a.slice(a.lastIndexOf('\n')+1).match(/^ */)[0],x=/[{([]\s*$/.test(a)?'  ':'';if(!p&&!x)return;e.preventDefault();ins(t,'\n'+p+x)});
  E.addEventListener('input',e=>{if(!kind||!l)return;const t=e.target;if(t.id==='nt'){st.t=t.value;touch();return}if(!t.matches('.code'))return;const b=t.closest('.ex');(st.code??={})[b.dataset.i]=t.value;touch();grow(t);clearTimeout(pt);pt=setTimeout(()=>{if(b.isConnected)peek(b)},700)});
  addEventListener('pagehide',put);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')put()})}
