@@ -11,17 +11,10 @@ async function save(c,id,data){const k=c+'/'+id;if(!ready())return;S[c][id]=data
 function toast(t,f){undo=f;$('tt').textContent=t;$('tu').hidden=!f;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,6000)}
 $('tu').onclick=()=>{undo&&undo();$('toast').hidden=true};
 /* ---- дорога ---- */
-const P=t=>({x:200+Math.sin(t*7.2+.4)*92*(1-t*.62)+t*70,y:284-t*176,w:36*Math.pow(1-t,1.25)+4});
-function road(){const a=[],b=[];for(let i=0;i<=60;i++){const p=P(i/60);a.push((p.x-p.w).toFixed(1)+' '+p.y.toFixed(1));b.unshift((p.x+p.w).toFixed(1)+' '+p.y.toFixed(1))}
- let d='';for(let i=0;i<17;i++){const p=P(i/17+.012),q=P(i/17+.036);d+=`<path d="M${p.x} ${p.y}L${q.x} ${q.y}" stroke="#fff" stroke-width="${Math.max(1,p.w*.09)}"/>`}
- const g=L.goals(S),y={};for(const v of L.YEARS){const l=g.filter(x=>x.g.startsWith(v));y[v]=l.length&&l.every(x=>S.marks[x.id]?.done)}
- let sg='';L.YEARS.forEach((v,i)=>{const p=P((i+1)/5-.06),s=i%2?1:-1,x=Math.max(28,Math.min(372,p.x+s*(p.w+(i?34:62))));sg+=`<path d="M${x} ${p.y-14}V${p.y+4}" stroke="#7d8890" stroke-width="3"/><rect x="${x-23}" y="${p.y-31}" width="46" height="21" rx="4" fill="${y[v]?'#c9341a':'#0a57c2'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${p.y-15.5}">${v}</text>`});
+function road(){const g=L.goals(S),y={};for(const v of L.YEARS){const l=g.filter(x=>x.g.startsWith(v));y[v]=l.length>0&&l.every(x=>S.marks[x.id]?.done)}
  // машинку рухають і цілі, і теми дороги, і кожен урок
- const n=g.filter(x=>S.marks[x.id]?.done).length,tp=Road.L.reduce((a,m)=>[a[0]+Know.prog(m)[0],a[1]+m.tp.length],[0,0]),ls=Object.keys(LS.by).length,c=P(.03+.9*Math.min(1,.4*(g.length?n/g.length:0)+.4*tp[0]/tp[1]+.2*Math.min(1,L.passed(S).size/ls))),k=.42+c.w/40;
- $('road').innerHTML=`<circle cx="247" cy="58" r="18" fill="#fff6d8" opacity=".9"/><path d="M-900 150Q-500 90-200 128T60 132 200 112 420 104 700 130 1300 110V300H-900Z" fill="var(--h1)"/><path d="M-900 190Q-400 130-60 178T220 146 460 126 1300 170V300H-900Z" fill="var(--h2)"/><path d="M-900 250Q-300 190 0 232T200 214 420 176 1300 240V300H-900Z" fill="var(--h3)" opacity=".75"/>
- <path d="M${a.join('L')}L${b.join('L')}Z" fill="var(--road)"/>${d}
- <g transform="translate(318 108)"><ellipse cx="4" cy="1" rx="30" ry="4" opacity=".2"/><path d="M-9-4V-24M9-4V-24" stroke="#5c6b77" stroke-width="7"/><path d="M-16 0h13v-5h-13zM3 0h13v-5H3z" fill="#2d3942"/><rect x="-18" y="-58" width="36" height="37" rx="9" fill="#f3f7fa"/><path d="M4-58h5a9 9 0 0 1 9 9v19a9 9 0 0 1-9 9H4z" fill="#c4d1da"/><rect x="-8" y="-49" width="16" height="10" rx="3" fill="#0a57c2"/><path d="M-19-50Q-34-46-31-30M19-50Q35-58 31-76" stroke="#5c6b77" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-31" cy="-28" r="5" fill="#f0583a"/><circle cx="31" cy="-78" r="5" fill="#f0583a"/><path d="M0-58v-6" stroke="#5c6b77" stroke-width="7"/><rect x="-16" y="-87" width="32" height="24" rx="10" fill="#f3f7fa"/><rect x="-11" y="-81" width="22" height="11" rx="5.5" fill="#1d2a33"/><circle cx="-5" cy="-75.500" r="2.400" fill="#7fe0ff"/><circle cx="5" cy="-75.500" r="2.400" fill="#7fe0ff"/></g>${sg}
- <g transform="translate(${c.x} ${c.y}) scale(${k})"><ellipse cy="2" rx="23" ry="5" opacity=".3"/><path d="M-17-3v5h8v-5zM9-3v5h8v-5z" fill="#111"/><path d="M-20-16q0-4 4-5l4-11q1-3 5-3H7q4 0 5 3l4 11q4 1 4 5V-3h-40z" fill="#f0583a"/><path d="M-12-22l3-8q1-2 3-2H6q2 0 3 2l3 8z" fill="#d9f0fb"/><path d="M-18-15h8v5h-8zM10-15h8v5h-8z" fill="#ffd7a0"/><rect x="-7" y="-13" width="14" height="6" rx="1" fill="#fff"/></g>`}
+ const n=g.filter(x=>S.marks[x.id]?.done).length,tp=Road.L.reduce((a,m)=>[a[0]+Know.prog(m)[0],a[1]+m.tp.length],[0,0]),ls=Object.keys(LS.by).length;
+ Scene.draw($('road'),Math.min(1,.4*(g.length?n/g.length:0)+.4*tp[0]/tp[1]+.2*Math.min(1,L.passed(S).size/ls)),y)}
 /* ---- завдання дня ---- */
 const day=()=>L.add(L.today(),-back),num=l=>l.tr==='my'?'Мій урок':l.nm||`${LS.TR[l.tr].n}, ${LS.TR[l.tr].u} ${l.i} з ${LS.TR[l.tr].l.length}`.replace('  ',' ');
 const hm=m=>m<60?m+' хв':Math.floor(m/60)+' год'+(m%60?' '+m%60+' хв':'');

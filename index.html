@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Шлях до майбутнього</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Шлях"><meta name="theme-color" content="#8fd0f5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Шлях"><meta name="theme-color" content="#73bbea"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"><link rel="stylesheet" href="more.css">
 <style>
 :root{color-scheme:light dark;--acL:#0a57c2;--acD:#6db0ff;--onL:#fff;--onD:#0b1824;--bg:light-dark(#fff,#0f1e2b);--ink:light-dark(#14202b,#eef5fa);--mut:light-dark(#4f5e6b,#a9bccb);--line:light-dark(#d9e1e7,#2b4154);--blue:light-dark(var(--acL),var(--acD));--on:light-dark(var(--onL),var(--onD));--card:color-mix(in srgb,var(--blue) 7%,var(--bg));--tint:color-mix(in srgb,var(--blue) 17%,var(--bg));--hot:light-dark(#b92d14,#ff9c86);--hotbg:light-dark(#ffe9e3,#46251f);
---sky1:light-dark(#8fd0f5,#0d2740);--sky2:light-dark(#ffe2b5,#3b5a78);--h1:light-dark(#a9cfc0,#2b4f5c);--h2:light-dark(#6fb58a,#1f4249);--h3:light-dark(#3f9668,#17343a);--road:light-dark(#3a4147,#0b1318);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+--sky0:light-dark(#69b7ea,#01204f);--sky1:light-dark(#9acaea,#063271);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{height:100%;overscroll-behavior:none}
@@ -17,14 +17,14 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 </style></head><body>
 <div id="stage"><div id="app">
 <style>
-header{background:linear-gradient(var(--sky1),var(--sky2) 62%);position:relative;overflow:hidden;height:calc(var(--head-h) + env(safe-area-inset-top,0px))}
+header{background:var(--sky1);container-type:inline-size;position:relative;overflow:hidden;height:calc(var(--head-h) + env(safe-area-inset-top,0px))}
 .in{max-width:640px;margin:auto;padding-inline:16px}header .in{position:relative;z-index:1;padding-top:calc(18px + env(safe-area-inset-top,0px))}h1{font-size:var(--head-t);line-height:1.05;font-weight:800;max-width:7em}
-#date{font-weight:600;margin-top:6px}#road{cursor:pointer;-webkit-tap-highlight-color:transparent;position:absolute;inset:auto 0 0;width:100%;height:min(290px,calc(var(--head-h) - 40px));overflow:visible}#road text{font:800 13px Overpass,system-ui,sans-serif;fill:#fff;text-anchor:middle}
+#date{font-weight:600;margin-top:6px}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #msg{background:var(--hotbg);padding:10px 0;font-weight:600}
 </style>
 <header data-g="head"><div class="in"><h1>Шлях до майбутнього</h1><p id="date"></p><button id="gear" aria-label="Налаштування"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/></svg></button></div>
-<svg id="road" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Дорога від 2027 до 2031 року, машинка показує твій прогрес. Відкрити план на 5 років"></svg></header>
+<div id="road" role="button" tabindex="0" aria-label="Дорога від 2027 до 2031 року, машинка показує твій прогрес, у кінці на тебе чекає робот. Відкрити план на 5 років"></div></header>
 <div id="msg" role="status" hidden><div class="in" id="msgt"></div></div>
 <style>
 main{max-width:640px;margin:auto;padding:20px 16px 0}section{display:grid;gap:26px}.blk{display:grid;gap:14px}
@@ -81,7 +81,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--tint);padding:.12em
 .lnk{color:var(--blue);font-weight:600;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:start}.ops{display:grid;gap:8px}.ops button{min-height:52px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);text-align:start;padding:10px 14px}.ops .y{border-color:var(--blue);background:var(--tint);color:inherit}.ops .n{border-color:var(--hot);background:var(--hotbg);color:inherit;font-weight:400}
 .ide{border:1.5px solid var(--mut);border-radius:14px;overflow:clip;background:var(--bg)}.keys{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:6px;background:var(--tint)}.keys button{flex:none;min-width:40px;height:44px;border-radius:10px;background:var(--bg);font:600 18px var(--mono);user-select:none;-webkit-user-select:none}
 .code{display:block;width:100%;border:0;border-radius:0;outline-offset:-3px;padding:12px;font:16px/1.5 var(--mono);background:none;resize:none;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}.pv{display:block;width:100%;max-width:360px;height:120px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
-.wl b{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.wl li{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:10px;min-height:54px;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.25}.wl.hid span{color:transparent;background:var(--tint);border-radius:9px}.wl.hid .see span{color:inherit;background:none}.spk{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;padding:0}
+.wl b,.wl span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.wl li{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:10px;min-height:54px;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.25}.wl.hid span{color:transparent;background:var(--tint);border-radius:9px}.wl.hid .see span{color:inherit;background:none}.spk{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;padding:0}
 .qa{background:var(--card);border-radius:14px;padding:0 14px}.qa summary{cursor:pointer;min-height:54px;padding:8px 0;display:flex;align-items:center;font-weight:600;list-style:none}.qa p{padding:0 0 14px}.nt{gap:8px}.nt textarea{border:1.5px solid var(--mut);border-radius:14px;padding:12px;font-weight:400;font-size:16px;background:var(--bg);width:100%;resize:vertical}
 .lk{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;padding:8px 14px;background:var(--card);border-radius:14px;color:var(--blue);font-weight:600;text-decoration:none}.cm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.note.nx{display:grid;gap:8px;outline:2.5px solid var(--blue);outline-offset:-2.5px}
 .cd{min-height:min(46vh,380px);display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;background:var(--card);border-radius:26px;padding:24px 18px}.cf{font-size:27px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;outline:0}.ca{font-size:20px;border-top:2px solid var(--line);padding-top:16px;width:100%}.cbt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.cbt button{min-height:62px}
@@ -116,6 +116,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--tint);padding:.12em
 <script src="road.js"></script>
 <script src="course.js"></script>
 <script src="sql.js"></script>
+<script src="scene.js"></script>
 <script src="store.js"></script>
 <script src="logic.js"></script>
 <script src="look.js"></script>
