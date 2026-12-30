@@ -49,8 +49,12 @@ def chrome():
     g = sorted(glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome')))
     return g[-1] if g else None
 
+def arr(v): return v if isinstance(v, list) else [v] if v else []
+def steps(l): return [z for z in arr(l.get('s')) if isinstance(z, dict)]
+
 def text(l):
     o = [l.get('t', ''), l.get('w', ''), l.get('fin', '')] + (l['tx'] if isinstance(l.get('tx'), list) else [l.get('tx') or '']) + (l.get('p') or []) + [w[1] for w in l.get('words') or []]
+    for z in steps(l): o += [z.get('h', ''), z.get('n') or ''] + arr(z.get('p')) + [w[1] for w in z.get('w') or []]
     for x in l.get('x') or []: o += [x.get('d', '')] + (x.get('o') or []) + [t[0] for t in x.get('t') or []]
     for q in l.get('q') or []: o += q
     return [s for s in o if isinstance(s, str)]
@@ -76,13 +80,29 @@ def shape(P, name, I):
         if l.get('te') and l['te'] not in I['te']: b('', 'немає такої статті довідника', l['te'])
         if not 3 <= len(l.get('t', '')) <= 60: b('', 't: 3–60 знаків')
         if len(l.get('w', '')) > 170: b('', 'w: до 170 знаків')
-        if not (l.get('p') or l.get('words') or l.get('tx') or l.get('act')): b('', 'немає пояснення')
+        if not (l.get('p') or l.get('words') or l.get('tx') or l.get('act') or l.get('s')): b('', 'немає пояснення')
+        S, nx = steps(l), len(l.get('x') or [])
+        if l.get('s') is not None and not 2 <= len(S) <= 8: b('', 's: від 2 до 8 частин')
+        for n, z in enumerate(S, 1):
+            if not 3 <= len(z.get('h', '')) <= 60: b('', f'частина {n}: заголовок h 3–60 знаків')
+            if not (z.get('p') or z.get('c') or z.get('w') or z.get('b')): b('', f'частина {n} порожня')
+            if len(arr(z.get('p'))) > 5: b('', f'частина {n}: не більше 5 абзаців')
+            for q in arr(z.get('p')):
+                if len(q) > 290: b('', f'частина {n}: абзац задовгий ({len(q)})')
+            for q in (z.get('c') or '').split('\n'):
+                if len(q) > 44: w('', 'довгий рядок коду', q)
+            for q in z.get('w') or []:
+                if len(q) not in (2, 3): b('', f'частина {n}: w це [слово, переклад] або [слово, переклад, звук]', q)
+            if any(not isinstance(q, int) or not 0 <= q < nx for q in arr(z.get('x'))): b('', f'частина {n}: x це номери вправ від 0', z.get('x'))
+        used = [q for z in S for q in arr(z.get('x'))]
+        if len(used) != len(set(used)): b('', 'одна вправа стоїть у двох частинах')
+        if S and not used: w('', 'у частинах немає жодної вправи')
         if len(l.get('p') or []) > 6: b('', 'p: не більше 6 пунктів')
         for n, s in enumerate(l.get('p') or [], 1):
             if len(s) > 290: b('', f'пункт {n} задовгий ({len(s)})')
         for s in (l.get('c') or '').split('\n'):
             if len(s) > 60: w('', 'довгий рядок коду', s)
-        if l.get('tr') not in ('lap', 'read') and not 1 <= len(l.get('x') or []) <= 6: b('', 'x: від 1 до 6 вправ')
+        if l.get('tr') not in ('lap', 'read') and not 1 <= len(l.get('x') or []) <= (12 if S else 6): b('', 'x: від 1 до 6 вправ, в уроці по частинах до 12')
         if not l.get('q') and l.get('tr') not in ('lap', 'read', 'kata', 'en'): b('', 'q: потрібна хоч одна картка')
         for q in l.get('q') or []:
             if len(q) != 2 or len(q[0]) > 130 or len(q[1]) > 220: b('', 'картка: питання до 130, відповідь до 220 знаків', q)

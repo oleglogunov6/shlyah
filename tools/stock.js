@@ -5,11 +5,11 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),D=path.dirname(__dirname)+'/';
 const arg={};let at='';for(const a of process.argv.slice(2)){if(a.startsWith('--date='))at=a.slice(7);else{const i=a.indexOf('=');if(i>0)arg[a.slice(0,i)]=a.slice(i+1)}}
 const col=k=>{if(!arg[k]||!fs.existsSync(arg[k]))return{};const o={};for(const s of fs.readFileSync(arg[k],'utf8').split('\n')){const i=s.indexOf('{');if(i<0)continue;try{const x=JSON.parse(s.slice(i));if(x&&x.id&&x.data)o[x.id]=x.data}catch{}}return o};
-const db={};for(const k of['days','items','marks','look','cards','notes','mine','road','lib','chat','bugs'])db[k]=col(k);
+const db={};for(const k of['days','items','marks','look','cards','notes','mine','road','lib','hw','co','chat','bugs'])db[k]=col(k);
 const plan=col('plan').main||{};if(!Object.keys(plan).length)console.log('УВАГА: плану немає, перевір аргумент plan=');
 const RD=Date,fix=at?new RD(at+'T11:00:00').getTime():0;class FD extends RD{constructor(...a){a.length?super(...a):fix?super(fix):super()}static now(){return fix||RD.now()}}
 const ctx=vm.createContext({Date:FD,PLAN:plan,localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{protocol:'http:',hostname:'x'},console,structuredClone,setTimeout,window:{}});
-const html=fs.readFileSync(D+'index.html','utf8'),src=[...html.matchAll(/<script src="([\w-]+\.js)"/g)].map(m=>m[1]),use=[...src.slice(0,src.indexOf('store.js')),'logic.js'];
+const html=fs.readFileSync(D+'index.html','utf8'),src=[...html.matchAll(/<script src="([\w-]+\.js)"/g)].map(m=>m[1]),use=[...src.slice(0,src.indexOf('store.js')).filter(f=>f!=='scene.js'),'logic.js'];
 vm.runInContext(use.map(f=>fs.readFileSync(D+f,'utf8')).join('\n;\n')+'\n;this.X={L:Logic,LS:Lessons,Road,Course};',ctx);
 const{L,LS,Road,Course}=ctx.X,S=db,T=L.today(),P=Object.entries(S.lib).map(([id,x])=>({...x,id})).filter(p=>Array.isArray(p.ls)).sort((a,b)=>a.id<b.id?-1:1);LS.extend(P);
 const m=L.passed(S),ago=n=>L.add(T,-n),done=[...m],last=P.at(-1),since=last?last.at:'2000-01-01';
@@ -19,7 +19,7 @@ console.log(last?`Останній набір: ${last.id} «${last.t}», уро�
 if(last)console.log('  '+last.ls.map(l=>`${l.id} «${l.t}»${m.has(l.id)?' ✓':''}`).join('; '));const nw=P.flatMap(p=>p.ls).filter(l=>l.tr==='news'&&!m.has(l.id));if(nw.length)console.log(`Непрочитаних випусків новин: ${nw.length}${nw.length>1?'. Нового випуску поки не пиши':''}.`);
 console.log('\nЗАПАС (мета: щонайменше 5 тижнів наперед)');
 const first=done.map(([,d])=>d).sort()[0]||T,wks=Math.max(1,Math.min(2,Math.ceil((L.add?((new RD(T)-new RD(first))/864e5+1):7)/7)));
-for(const t of L.tasks(S).filter(t=>t.tracks)){const q=L.queue(t,m),n=rec.filter(([id])=>t.tracks.includes(LS.by[id]?.tr)).length/wks,pl=(t.days||[]).length,w=q.length/Math.max(n,pl*.5,1);
+for(const t of L.tasks(S).filter(t=>t.tracks)){const q=L.queue(t,m,S),n=rec.filter(([id])=>t.tracks.includes(LS.by[id]?.tr)).length/wks,pl=(t.days||[]).length,w=q.length/Math.max(n,pl*.5,1);
  console.log(`- ${t.id} «${t.title}»: лишилось ${q.length} (${t.tracks.map(k=>k+' '+(LS.TR[k]?.l||[]).filter(l=>!m.has(l.id)).length).join(', ')}). За планом ${pl} на тиждень, насправді ${n.toFixed(1)}. Вистачить приблизно на ${Math.floor(w)} тиж.${w<5?'  ← ДОПИСАТИ':''}`)}
 console.log('\nТЕМИ ДОРОГИ БЕЗ УРОКІВ, по порядку');let c=0;
 for(const r of Road.L){if(c>=14)break;r.tp.forEach((t,i)=>{if(c>=14||S.road?.[r.id]?.tp?.[i])return;const n=Course.topic(r,i).length;if(n&&Course.full(r,i))return;c++;console.log(`- m:"${r.id}", tp:${i}  ${r.t} (${r.y}, ${r.w}): ${t}${n?`  [вступ є: ${Course.topic(r,i).join(', ')}]`:''}`)})}

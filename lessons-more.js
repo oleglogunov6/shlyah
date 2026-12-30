@@ -122,7 +122,10 @@ function extend(packs){for(const k in TR)if(k!=='my'){if(BASE[k])TR[k]={...BASE[
    // довгий текст приходить одним рядком: ділимо на абзаци, заголовки й код
    if(typeof l.tx==='string')l.tx=l.tx.split(/```\w*\n([\s\S]*?)\n?```/).flatMap((s,i)=>i%2?['```'+s]:s.split(/\n{2,}/).map(z=>z.trim()).filter(Boolean));
    // чого програма не зрозуміє, того не показує: один кривий урок не має зламати решту
-   for(const k of['p','x','q','words','src','act','tx','pl'])if(l[k]!=null&&!Array.isArray(l[k]))delete l[k];if(l.x)l.x=l.x.filter(q=>q&&/^(type|pick|js|html|sql|bot)$/.test(q.k)&&typeof q.d==='string'&&(q.k==='pick'?Array.isArray(q.o):q.k==='type'?Array.isArray(q.a):q.k==='js'||q.k==='html'?Array.isArray(q.t):true));
+   for(const k of['p','x','q','words','src','act','tx','pl'])if(l[k]!=null&&!Array.isArray(l[k]))delete l[k];const good=q=>q&&/^(type|pick|js|html|sql|bot)$/.test(q.k)&&typeof q.d==='string'&&(q.k==='pick'?Array.isArray(q.o):q.k==='type'?Array.isArray(q.a):q.k==='js'||q.k==='html'?Array.isArray(q.t):true);
+   // урок по кроках: s це частини з поясненням, прикладом і номерами своїх вправ
+   if(l.s!=null){const A=v=>Array.isArray(v)?v:v?[v]:[],ix=[];let n=0;A(l.x).forEach((q,i)=>ix[i]=good(q)?n++:-1);l.s=A(l.s).filter(z=>z&&z.h).map(z=>({...z,h:String(z.h),p:A(z.p).map(String),w:Array.isArray(z.w)?z.w.filter(Array.isArray):null,b:Array.isArray(z.b)?z.b.filter(Array.isArray):null,x:A(z.x).map(i=>ix[i]).filter(i=>i>=0)}));if(l.s.length)l.p??=l.s.flatMap(z=>[z.h+'.',...z.p.map(t=>t.replace(/^- /,''))]);else delete l.s}
+   if(l.x)l.x=l.x.filter(good);
    // у базі немає регулярних виразів: рядок «re:…» у відповіді стає шаблоном
    for(const q of l.x||[])if(q.k==='type'&&!q.en)q.a=q.a.map(a=>{try{return String(a).startsWith('re:')?new RegExp(a.slice(3)):a}catch{return a}});
    const i=t.findIndex(y=>y.id===l.id),a=l.after?t.findIndex(y=>y.id===l.after):-1;if(i>=0)t[i]=l;else if(a>=0)t.splice(a+1,0,l);else t.push(l);by[l.id]=l}}
@@ -139,7 +142,7 @@ const TASKS=[
 {id:'s-en',title:'Англійська',tracks:['en'],mins:25,days:WS,place:'shift',end:'Домашка з англійської або 10 нових слів'},
 {id:'s-read',title:'Читання',tracks:['read'],mins:20,days:[1,3,5],place:'shift',nodebt:true,end:'Наступна книжка: 20 хвилин'},
 {id:'s-tech',title:'Як це працює',tracks:['tech','math'],mins:20,days:[2,4],place:'shift',nodebt:true,end:'Одна нова стаття в довіднику'},
-{id:'s-robo',title:'Роботи й автоматика',tracks:['robo','bot'],mins:30,days:[6],place:'shift',nodebt:true,end:'Одне відео про роботів англійською і три нові слова'},
+{id:'s-robo',title:'Роботи й автоматика',tracks:['robo','bot'],mins:30,days:[2,4,6],place:'shift',nodebt:true,end:'Одне відео про роботів англійською і три нові слова'},
 {id:'s-lap',title:'Проєкт за ноутбуком',tracks:['lap'],mins:45,days:[1,2,3,4,6,7],place:'home',one:true,end:'Свій проєкт: один маленький крок і коміт'},
 {id:'s-report',type:'report',title:'Звіт тижня для Claude',mins:10,days:[7],place:'shift',nodebt:true}
 ].map((t,i)=>({kind:'task',from:'',to:'',ord:i,...t}));
