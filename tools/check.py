@@ -53,7 +53,7 @@ def arr(v): return v if isinstance(v, list) else [v] if v else []
 def steps(l): return [z for z in arr(l.get('s')) if isinstance(z, dict)]
 
 def text(l):
-    o = [l.get('t', ''), l.get('w', ''), l.get('fin', '')] + (l['tx'] if isinstance(l.get('tx'), list) else [l.get('tx') or '']) + (l.get('p') or []) + [w[1] for w in l.get('words') or []]
+    o = [l.get('t', ''), l.get('w', ''), l.get('fin', ''), l.get('hm') or ''] + (l['tx'] if isinstance(l.get('tx'), list) else [l.get('tx') or '']) + (l.get('p') or []) + [w[1] for w in l.get('words') or []]
     for z in steps(l): o += [z.get('h', ''), z.get('n') or ''] + arr(z.get('p')) + [w[1] for w in z.get('w') or []]
     for x in l.get('x') or []: o += [x.get('d', '')] + (x.get('o') or []) + [t[0] for t in x.get('t') or []]
     for q in l.get('q') or []: o += q
@@ -81,6 +81,8 @@ def shape(P, name, I):
         if not 3 <= len(l.get('t', '')) <= 60: b('', 't: 3–60 знаків')
         if len(l.get('w', '')) > 170: b('', 'w: до 170 знаків')
         if not (l.get('p') or l.get('words') or l.get('tx') or l.get('act') or l.get('s')): b('', 'немає пояснення')
+        if isinstance(l.get('act'), str): b('', 'act це список кроків для lap, а «спробуй удома» пиши в hm')
+        if len(l.get('hm') or '') > 400: b('', 'hm: до 400 знаків')
         S, nx = steps(l), len(l.get('x') or [])
         if l.get('s') is not None and not 2 <= len(S) <= 8: b('', 's: від 2 до 8 частин')
         for n, z in enumerate(S, 1):

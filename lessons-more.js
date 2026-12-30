@@ -122,7 +122,7 @@ function extend(packs){for(const k in TR)if(k!=='my'){if(BASE[k])TR[k]={...BASE[
    // довгий текст приходить одним рядком: ділимо на абзаци, заголовки й код
    if(typeof l.tx==='string')l.tx=l.tx.split(/```\w*\n([\s\S]*?)\n?```/).flatMap((s,i)=>i%2?['```'+s]:s.split(/\n{2,}/).map(z=>z.trim()).filter(Boolean));
    // чого програма не зрозуміє, того не показує: один кривий урок не має зламати решту
-   for(const k of['p','x','q','words','src','act','tx','pl'])if(l[k]!=null&&!Array.isArray(l[k]))delete l[k];const good=q=>q&&/^(type|pick|js|html|sql|bot)$/.test(q.k)&&typeof q.d==='string'&&(q.k==='pick'?Array.isArray(q.o):q.k==='type'?Array.isArray(q.a):q.k==='js'||q.k==='html'?Array.isArray(q.t):true);
+   for(const k of['p','x','q','words','src','act','tx','pl'])if(l[k]!=null&&!Array.isArray(l[k]))delete l[k];if(l.hm!=null)l.hm=String(l.hm);const good=q=>q&&/^(type|pick|js|html|sql|bot)$/.test(q.k)&&typeof q.d==='string'&&(q.k==='pick'?Array.isArray(q.o):q.k==='type'?Array.isArray(q.a):q.k==='js'||q.k==='html'?Array.isArray(q.t):true);
    // урок по кроках: s це частини з поясненням, прикладом і номерами своїх вправ
    if(l.s!=null){const A=v=>Array.isArray(v)?v:v?[v]:[],ix=[];let n=0;A(l.x).forEach((q,i)=>ix[i]=good(q)?n++:-1);l.s=A(l.s).filter(z=>z&&z.h).map(z=>({...z,h:String(z.h),p:A(z.p).map(String),w:Array.isArray(z.w)?z.w.filter(Array.isArray):null,b:Array.isArray(z.b)?z.b.filter(Array.isArray):null,x:A(z.x).map(i=>ix[i]).filter(i=>i>=0)}));if(l.s.length)l.p??=l.s.flatMap(z=>[z.h+'.',...z.p.map(t=>t.replace(/^- /,''))]);else delete l.s}
    if(l.x)l.x=l.x.filter(good);
